@@ -167,7 +167,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 <main>
   <div class="wrap hero">
-    <div class="eyebrow"><span class="dot"></span> 科研数据基础设施 · 在线平台</div>
+    <div class="eyebrow"><span class="dot"></span> 科研数据汇交 · 项目展示</div>
     <h1>让论文里的每一个结果，<br><span class="grad">都能回到它诞生的那一版数据</span></h1>
     <p class="lead">
       以“汇交批次”为核心，把论文稿、代码、原始数据、配置、日志与结果固化为不可篡改的快照；
@@ -175,9 +175,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     </p>
     <div class="hero-actions">
       <a class="btn primary" href="https://github.com/laoshan-song/database-work/blob/master/docs/项目报告.md" target="_blank" rel="noopener">阅读完整项目报告</a>
-      <a class="btn" href="#start">本地运行</a>
+      <a class="btn" href="http://127.0.0.1:5188/">打开本机演示系统</a>
+      <a class="btn" href="#start">启动说明</a>
       <a class="btn" href="https://github.com/laoshan-song/database-work" target="_blank" rel="noopener">查看数据库脚本</a>
     </div>
+    <p class="note">本机演示入口需要在当前电脑启动 Flask 服务。其他设备可浏览此项目展示页。</p>
     <div class="stats">
       <div class="stat"><b>28</b><span>数据表</span></div>
       <div class="stat"><b>8</b><span>视图</span></div>
@@ -360,8 +362,8 @@ pip install -r requirements.txt
 python scripts/init_db.py
 
 <span class="c"># 3. 启动 Web 应用</span>
-python run.py</pre>
-          <p class="note">默认地址 http://127.0.0.1:5000，统一密码 Demo@2026。需要本机 PostgreSQL 17。</p>
+python -m flask --app app:create_app run --host 127.0.0.1 --port 5188</pre>
+          <p class="note">演示入口 http://127.0.0.1:5188，统一密码 Demo@2026。需要本机 PostgreSQL 17。</p>
         </div>
         <div class="card">
           <h3>演示账号</h3>
