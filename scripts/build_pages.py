@@ -16,6 +16,7 @@ import psycopg
 from psycopg import sql
 
 OUT = ROOT / "public"
+COURSE_SITE = "https://159.138.159.18.sslip.io"
 PAGES = {
     "/home": "index.html",
     "/guide": "guide.html",
@@ -85,6 +86,25 @@ def build(client, db):
         else:
             badge.string = "课程样例 · 只读"
         nav.insert_after(badge)
+        if client.application.config["PLATFORM_URL"] == COURSE_SITE:
+            # Do not direct visitors to a reassigned IP after the monthly rental.
+            for a in doc.find_all("a", href=COURSE_SITE + "/login"):
+                a["href"] = "guide.html#accounts"
+                a["data-course-login"] = COURSE_SITE + "/login"
+            script = doc.new_tag("script")
+            script.string = """
+function refreshCourseLinks() {
+    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
+    document.querySelectorAll("[data-course-login]").forEach(a => {
+        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
+        if (!active) a.textContent = "云端演示已结束";
+    });
+}
+refreshCourseLinks();
+window.addEventListener("pageshow", refreshCourseLinks);
+document.addEventListener("visibilitychange", refreshCourseLinks);
+"""
+            doc.body.append(script)
         for tag, attr in [("link","href"),("script","src")]:
             for node in doc.select(f"{tag}[{attr}]"):
                 node[attr] = node[attr].lstrip("/")
