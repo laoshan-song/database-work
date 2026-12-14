@@ -13,11 +13,18 @@
   </select>
   <button class="btn btn-primary">搜索</button>
 </form>
+{% if not config.PAGES_EXPORT %}
+<div class="d-flex flex-wrap gap-3 align-items-center my-3 text-secondary">
+  <span id="result-count" aria-live="polite">共 {{ rows|length }} 个版本</span>
+  <label><input type="checkbox" id="available"> 仅看可下载</label>
+  {% if q or material_type %}<a href="/access/browse">清除筛选</a>{% endif %}
+</div>
+{% endif %}
 {% for paper,items in rows|groupby('paper_title') %}
   <h2 class="group-title mt-4">{{ paper }}</h2>
   <div class="stream">
   {% for r in items %}
-    <article class="entry">
+    <article class="entry" data-download="{{ 1 if r.mode and r.mode!='GRANT:VIEW' else 0 }}">
       <div>
         <h3>{% if r.mode %}<a href="/materials/{{ r.material_version_id }}">{{ r.material_name }} V{{ r.version_no }}</a>{% else %}{{ r.material_name }} V{{ r.version_no }}{% endif %}</h3>
         <div class="byline">{{ MATERIAL_TYPES[r.material_type] }} · {{ r.size_bytes|size }} · {{ VISIBILITY[r.visibility_level] }}{% if not r.mode and not r.pending %} · 需申请{% endif %}</div>
@@ -39,4 +46,28 @@
   {% endfor %}
   </div>
 {% else %}{{ m.empty('没有找到符合条件的归档材料') }}{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+{% if not config.PAGES_EXPORT %}
+<script>
+const available = document.querySelector('#available');
+function filterMaterials(){
+  let count = 0;
+  document.querySelectorAll('.stream').forEach(group => {
+    let visible = 0;
+    group.querySelectorAll('[data-download]').forEach(item => {
+      item.hidden = available.checked && item.dataset.download !== '1';
+      if (item.nextElementSibling?.matches('form')) item.nextElementSibling.hidden = item.hidden;
+      if (!item.hidden) visible++;
+    });
+    group.hidden = group.previousElementSibling.hidden = !visible;
+    count += visible;
+  });
+  document.querySelector('#result-count').textContent = count ? '共 '+count+' 个版本' : '没有符合条件的版本';
+}
+available.addEventListener('change',filterMaterials);
+window.addEventListener('pageshow',filterMaterials);
+</script>
+{% endif %}
 {% endblock %}

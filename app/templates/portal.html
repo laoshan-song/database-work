@@ -14,7 +14,7 @@
     <a class="wordmark" href="/home"><i class="bi bi-journals"></i> 科研汇交</a>
     <nav class="primary-nav" aria-label="主导航">
       <a href="/home" {{ 'aria-current=page' if not guide }}>首页</a>
-      <a href="/guide" {{ 'aria-current=page' if guide }}>演示手册</a>
+      <a href="/guide" {{ 'aria-current=page' if guide }}>使用指南</a>
     </nav>
     {% if not static_site %}
     <a class="profile btn btn-primary" href="{{ '/' if g.user else '/login' }}">{{ '我的工作台' if g.user else '登录平台' }}</a>
@@ -36,7 +36,7 @@
       {% else %}
       <a class="btn btn-primary" href="{{ '/' if g.user else '/login' }}">{{ '进入工作台' if g.user else '登录平台' }} →</a>
       {% endif %}
-      <a class="btn btn-outline-secondary" href="/guide">演示手册</a>
+      <a class="btn btn-outline-secondary" href="/guide">使用指南</a>
     </div>
   </div>
   <article class="sample-sheet">
@@ -63,53 +63,7 @@
   {% endfor %}
 </section>
 {% else %}
-<article class="guide-body">
-  <div class="portal-label">科研汇交 / 使用指南</div>
-  <h1>演示手册</h1>
-  <p>两分钟看懂论文如何修订和复现。需要现场操作时，再按角色完成送审和授权。</p>
-  <div class="subnav"><a href="#case">两分钟案例</a><a href="#accounts">登录账号</a><a href="#submission">汇交审核</a><a href="#sharing">共享下载</a></div>
-  <section id="case">
-    <h2>01　从图 3 找到原始数据</h2>
-    <ol>
-      <li><strong>看审核意见 · 30 秒</strong><br>打开<a href="/batches/1/compare/2">修订记录</a>。第一轮缺少 CUDA 版本。第二轮补齐 CUDA 12.4 和驱动版本，审核通过。点开两份论文稿，核对 V1、V2 的区别。</li>
-      <li><strong>切换两次运行 · 50 秒</strong><br>打开<a href="/trace/2">图 3 的实验追溯</a>，在 R1 和 R2 间切换。准确率从 92.3% 变为 92.6%，随机种子也从 42 变为 2026。数据来自教学模拟，不能据此推断 CUDA 提高了准确率。</li>
-      <li><strong>验证版本 · 40 秒</strong><br>向下查看运行文件。两次都引用代码和数据 V1，日志分别为 run_r1.log 和 run_r2.log。打开文件详情，可对照 SHA-256 并下载样本。</li>
-    </ol>
-  </section>
-  <section id="accounts">
-    <h2>02　登录与切换账号</h2>
-    {% if static_site and not platform_url %}
-    <p class="callout">GitHub Pages 展示只读案例。以下操作使用完整平台。按<a href="https://github.com/laoshan-song/database-work#两分钟演示">部署说明</a>启动后，访问本机 5068 端口，在首页选择“登录平台”。</p>
-    {% else %}
-    <p><a href="{{ platform_url }}/login">进入登录页</a>，输入下表中的用户名。切换角色时，点击右上角姓名，选择“退出登录”。</p>
-    {% endif %}
-    <p>初始课程账号统一密码为 <code>Demo@2026</code>。请仅上传模拟数据，不要填写真实人员信息。</p>
-    <div class="table-responsive"><table class="table"><thead><tr><th>角色</th><th>用户名</th><th>操作入口</th></tr></thead><tbody>
-      {% for role,user,where in [('论文负责人','lina','我的论文 → 进入当前批次'),('内部作者','wangqiang / chenjing','工作台 → 核对并确认'),('外部作者','zhaolei','工作台 → 核对并确认'),('所管理员','admin','管理 → 汇交进度或访问审批'),('数据使用者','sunhao','共享材料 → 我的申请与授权')] %}
-      <tr><td>{{ role }}</td><td><code>{{ user }}</code></td><td>{{ where }}</td></tr>
-      {% endfor %}
-    </tbody></table></div>
-  </section>
-  <section id="submission">
-    <h2>03　从草稿到归档</h2>
-    <ol>
-      <li><strong>准备汇交。</strong>用 lina 打开“我的论文”，选择《机器学习基线实验的可重复性研究》。它已备好论文稿、五类材料和运行记录。点击“进入当前批次”，核对材料后“发起作者确认”。修改过材料时先刷新草稿。</li>
-      <li><strong>逐人确认。</strong>负责人也需要确认。用四个作者账号分别打开本轮，查看材料后点击“确认”。未全员确认时无法送审。最后一人确认后，负责人工作台出现“提交审核”。</li>
-      <li><strong>正式提交。</strong>用 lina 点击“正式提交审核”，再用 admin 从工作台点“受理批次”。选择“通过并归档”并提交审核结论。</li>
-      <li><strong>演示退回。</strong>若选择“退回修改”，先填写具体原因。负责人在原论文中上传新版、补录实验并创建新批次。旧轮保留，所有作者需要重新确认。</li>
-    </ol>
-    <details><summary>看不到待办或提交按钮怎么办？</summary><p>先核对右上角账号和当前轮次。已确认的作者在“我的论文”中查看进度。已结束的轮次无法重复提交，负责人需要另建批次。独立课堂库可在停服后用 <code>python scripts/demo.py --reset</code> 恢复样例，这会清空课堂库的当前进度。</p></details>
-  </section>
-  <section id="sharing">
-    <h2>04　申请、批准与下载</h2>
-    <ol>
-      <li>用 sunhao 打开“共享材料”，选择尚未获批的材料版本，例如运行环境说明 V2。点击“申请访问”，填写“核对复现实验的软件依赖”。</li>
-      <li>用 admin 打开“管理 → 访问审批”，设置有效期 7 天、最多下载 2 次，点击“批准”。</li>
-      <li>回到 sunhao 的“我的申请与授权”，下载材料后刷新查看计数。其他受限版本仍需要单独申请。</li>
-    </ol>
-  </section>
-  <a href="/home">← 返回首页</a>
-</article>
+{% include 'manual.html' %}
 {% endif %}
 </main>
 <footer class="wrap portal-footer">数据库系统概论 · 课程模拟数据 <a href="https://github.com/laoshan-song/database-work">GitHub 源码 ↗</a></footer>

@@ -2,8 +2,8 @@
 
 面向科研团队与研究所的论文原始数据汇交系统。以“汇交批次”为核心，把论文稿、代码、原始数据、配置、日志、结果等材料固化为不可篡改的快照，经全部作者确认、研究所审核后归档；归档材料可通过“申请—审批—限时/限次授权”受控共享。
 
-> [GitHub Pages 在线演示](https://laoshan-song.github.io/database-work/) 和[演示手册](https://laoshan-song.github.io/database-work/guide.html)可查看两轮审核、实验曲线、历史版本和模拟附件。
-> Pages 展示只读样例。点击“登录平台”进入独立的 Flask 和 PostgreSQL 课程服务器，使用手册中的模拟账号。所有访客共享演示数据，请勿上传真实资料。香港实例只租用一个月，Pages 将于北京时间 2027 年 1 月 14 日零点停用本期登录链接。每次推送 master 时，Actions 在临时 PostgreSQL 17 实例中执行 scripts/build_pages.py，生成并校验 public 下的页面，再发布到 gh-pages。手动构建时需额外安装 beautifulsoup4。部署完整服务后，将 GitHub Actions 仓库变量 `PLATFORM_URL` 设为服务的 HTTPS 根地址，重新运行 Pages 构建即可显示登录入口。
+> [GitHub Pages 登录平台](https://laoshan-song.github.io/database-work/) 和[演示手册](https://laoshan-song.github.io/database-work/guide.html)可查看两轮审核、实验曲线、历史版本和模拟附件。
+> Pages 首页直接提供登录表单。课程账号通过 HTTPS 提交到华为云，验证通过后进入工作台。GitHub 不保存登录数据。[归档案例](https://laoshan-song.github.io/database-work/archive.html)可免登录浏览。所有访客共享演示数据，请勿上传真实资料。香港实例只租用一个月，Pages 将于北京时间 2027 年 1 月 14 日零点停用本期登录链接。每次推送 master 时，Actions 在临时 PostgreSQL 17 实例中执行 scripts/build_pages.py，生成并校验 public 下的页面，再发布到 gh-pages。手动构建时需额外安装 beautifulsoup4。部署完整服务后，将 GitHub Actions 仓库变量 `PLATFORM_URL` 设为服务的 HTTPS 根地址，重新运行 Pages 构建即可显示登录入口。
 
 - 数据库：PostgreSQL 17
 - 后端：Python 3.11+ / Flask 3.1 / psycopg 3

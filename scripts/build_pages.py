@@ -1,4 +1,4 @@
-"""Build the read-only Pages site exclusively from a fresh course fixture."""
+"""Publish the course sign-in page, illustrated manual and read-only sample archive."""
 import os
 import shutil
 import sys
@@ -7,6 +7,7 @@ import uuid
 from pathlib import Path
 
 from bs4 import BeautifulSoup
+from flask import render_template
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -18,7 +19,7 @@ from psycopg import sql
 OUT = ROOT / "public"
 COURSE_SITE = "https://159.138.159.18.sslip.io"
 PAGES = {
-    "/home": "index.html",
+    "/home": "archive.html",
     "/guide": "guide.html",
     "/batches/1/compare/2": "revisions.html",
     "/papers/1": "paper.html",
@@ -28,12 +29,15 @@ PAGES = {
     "/trace/2": "r2.html",
     "/access/browse": "files.html",
 }
-NAV = [("index.html","首页"), ("revisions.html","修订记录"), ("r2.html","实验追溯"),
+NAV = [("index.html","登录"), ("archive.html","案例"), ("revisions.html","修订记录"), ("r2.html","实验追溯"),
        ("files.html","共享材料"), ("guide.html","演示手册")]
 
 
 def build(client, db):
     links = dict(PAGES)
+    links["/login"] = "index.html"
+    platform = client.application.config["PLATFORM_URL"]
+    expiry = "2027-01-14T00:00:00+08:00" if platform == COURSE_SITE else None
     links["/batches/2/compare/1"] = "revisions.html"
     links["/experiments/1"] = "r2.html"
     links["/trace"] = "r2.html"
@@ -66,45 +70,26 @@ def build(client, db):
             doc.select_one(".page-sub").string = "课程模拟文件，可直接查看或下载归档版本。"
         for a in doc.select("a[href]"):
             url, sep, anchor = a["href"].partition("#")
+            if url == "index.html" or url.startswith("static/manual/"):
+                continue
             if url and not url.startswith("https://"):
                 assert url in links, (route, url)
                 a["href"] = links[url] + sep + anchor
                 if url.endswith("/download"):
                     a["download"] = ""
-        for file, label in NAV:
+        guide_nav = [("index.html","登录平台"),("guide.html","演示手册"),("archive.html","归档案例")]
+        for file, label in (guide_nav if name == "guide.html" else NAV):
             link = doc.new_tag("a", href=file)
             link.string = label
             if name == file or (file=="r2.html" and name=="r1.html"):
                 link["aria-current"] = "page"
             nav.append(link)
-        badge = doc.new_tag("span", attrs={"class":"profile small text-muted"})
-        if client.application.config["PLATFORM_URL"]:
-            login = doc.new_tag("a", href=client.application.config["PLATFORM_URL"]+"/login",
-                                attrs={"class": "btn btn-sm btn-primary"})
-            login.string = "登录平台"
-            badge.append(login)
-        else:
-            badge.string = "课程样例 · 只读"
-        nav.insert_after(badge)
-        if client.application.config["PLATFORM_URL"] == COURSE_SITE:
-            # Do not direct visitors to a reassigned IP after the monthly rental.
-            for a in doc.find_all("a", href=COURSE_SITE + "/login"):
-                a["href"] = "guide.html#accounts"
-                a["data-course-login"] = COURSE_SITE + "/login"
-            script = doc.new_tag("script")
-            script.string = """
-function refreshCourseLinks() {
-    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
-    document.querySelectorAll("[data-course-login]").forEach(a => {
-        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
-        if (!active) a.textContent = "云端演示已结束";
-    });
-}
-refreshCourseLinks();
-window.addEventListener("pageshow", refreshCourseLinks);
-document.addEventListener("visibilitychange", refreshCourseLinks);
-"""
-            doc.body.append(script)
+        for a in doc.find_all("a",href=platform + "/login"):
+            a["href"] = "index.html"
+        doc.select_one(".wordmark")["href"] = "index.html"
+        for img in doc.select("img[src]"):
+            img["src"] = img["src"].lstrip("/")
+            assert (OUT / img["src"]).is_file()
         for tag, attr in [("link","href"),("script","src")]:
             for node in doc.select(f"{tag}[{attr}]"):
                 node[attr] = node[attr].lstrip("/")
@@ -113,10 +98,16 @@ document.addEventListener("visibilitychange", refreshCourseLinks);
             if not target:
                 assert doc.find(id=node["href"][1:]), node["href"]
                 continue
-            assert target.startswith("https://") or target in PAGES.values() or (OUT/target).is_file(), target
+            assert target.startswith("https://") or target == "index.html" or target in PAGES.values() or (OUT/target).is_file(), target
         assert not doc.select("form,input,textarea,select"), route
         (OUT/name).write_text(str(doc),encoding="utf8")
-    print(f"Verified {len(PAGES)} pages")
+    with client.application.test_request_context("/login"):
+        page = render_template("login.html",static_site=True,platform_url=platform,expiry=expiry)
+    form = BeautifulSoup(page,"html.parser").select_one("form")
+    assert form["method"] == "post" and form["action"] == (platform + "/login" if platform else "")
+    for filename in ("index.html", "login.html"):
+        (OUT / filename).write_text(page,encoding="utf8")
+    print(f"Verified {len(PAGES)+2} pages")
 
 
 if __name__ == "__main__":

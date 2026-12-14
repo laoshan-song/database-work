@@ -172,6 +172,8 @@ def test_portal_and_guide(client, login):
         assert 'href="/login"' in page and 'href="/guide"' in page
     guide = client.get("/guide").get_data(as_text=True)
     assert "lina" in guide and 'href="/trace/2"' in guide
+    assert guide.count("<figure>") == 12
+    assert client.get("/static/manual/desk.webp").status_code == 200
     assert 'href="/guide#accounts"' in client.get("/login").get_data(as_text=True)
     login("lina")
     assert "我的工作台" in client.get("/home").get_data(as_text=True)

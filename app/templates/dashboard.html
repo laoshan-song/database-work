@@ -46,6 +46,8 @@
     </div>
     {% if p.previous_id and p.batch_status=='ARCHIVED' %}
     <a href="/batches/{{ p.previous_id }}/compare/{{ p.current_batch_id }}" class="btn btn-outline-primary">查看修订记录</a>
+    {% elif p.batch_status=='DRAFT' and p.owner_person_id==g.user.person_id %}
+    <a class="btn btn-outline-primary" href="/batches/{{ p.current_batch_id }}">检查并发起确认</a>
     {% elif p.batch_status=='DRAFT' %}<a href="/papers/{{ p.paper_id }}">继续编辑 →</a>
     {% elif p.current_batch_id %}
     <a href="/batches/{{ p.current_batch_id }}">{{ '查看归档' if p.batch_status=='ARCHIVED' else '查看进度' }} →</a>
@@ -65,7 +67,7 @@
 </div>
 {% endif %}
 {% if not (projects or count or my_requests) %}
-<div class="inbox">目前没有待办。要提交研究成果，请先<a href="/papers/new">新建论文</a>，再添加作者和材料。</div>
+<div class="inbox">暂无待办。{% if g.user.admin_institutes or g.user.is_system_admin %}<a href="/admin">查看汇交进度</a> 或 <a href="/admin/access">查看访问审批</a>。{% else %}可以<a href="/access/browse">查找归档材料</a>，也可以<a href="/papers/new">新建论文</a>。{% endif %}</div>
 {% endif %}
 {% if notifications %}
 <details><summary>站内通知{% if unread %} · {{ unread }} 条未读{% endif %}</summary>

@@ -4,54 +4,71 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>登录 · 科研论文原始数据汇交管理平台</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap-icons.css') }}">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  {% set prefix = 'static' if static_site else '/static' %}
+  {% set help = 'guide.html' if static_site else '/guide' %}
+  <link rel="stylesheet" href="{{ prefix }}/css/bootstrap.min.css">
+  <link rel="stylesheet" href="{{ prefix }}/css/bootstrap-icons.css">
+  <link rel="stylesheet" href="{{ prefix }}/css/app.css">
 </head>
-<body>
-<div class="login-wrap">
-  <div class="card login-card">
-    <div class="card-body">
-      <div class="login-brand">
-        <div class="logo"><i class="bi bi-database-fill-check"></i></div>
-        <h1>科研论文原始数据汇交管理平台</h1>
-        <p>登录后查看待办和论文进度</p>
+<body class="sign">
+<header class="mast"><div class="wrap mast-row">
+  <a class="wordmark" href="{{ 'index.html' if static_site else '/home' }}"><i class="bi bi-journals"></i>科研汇交</a>
+  <a class="ms-auto" href="{{ help }}" target="_blank" rel="noopener">使用指南 ↗</a>
+</div></header>
+<main class="wrap sign-grid">
+  <section>
+    <div class="portal-label">科研数据管理 · SRDP</div>
+    <h1>科研论文原始数据<br>汇交管理平台</h1>
+    <p>集中管理论文、原始数据与实验记录。<br>从作者确认到审核归档，每次修订都可追溯。</p>
+    <div class="sign-flow"><span>整理材料</span><i>→</i><span>作者确认</span><i>→</i><span>审核归档</span><i>→</i><span>授权共享</span></div>
+  </section>
+  <article>
+    <h2>登录工作台</h2>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="alert alert-{{ category }} py-2" role="alert">{{ message }}</div>
+    {% endfor %}
+    <form method="post" {% if static_site %}action="{{ (platform_url ~ '/login') if platform_url else '' }}"{% endif %}>
+      <label for="username">用户名</label>
+      <input class="form-control" id="username" name="username" autocomplete="username" required placeholder="请输入平台用户名">
+      <label for="password">密码</label>
+      <div class="position-relative">
+        <input class="form-control pe-5" id="password" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码">
+        <button id="reveal" type="button" aria-label="显示密码" aria-pressed="false"><i class="bi bi-eye"></i></button>
       </div>
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% for category, message in messages %}
-          <div class="alert alert-{{ category }} py-2 mb-3">{{ message }}</div>
-        {% endfor %}
-      {% endwith %}
-
-
-      <form method="post">
-        <div class="mb-3">
-          <label class="form-label" for="username">用户名</label>
-          <input class="form-control" id="username" name="username" autocomplete="username" required autofocus>
-        </div>
-        <div class="mb-3">
-          <label class="form-label" for="password">密码</label>
-          <input class="form-control" id="password" name="password" type="password"
-                 autocomplete="current-password" required>
-        </div>
-        <button class="btn btn-primary w-100 py-2" type="submit">
-          <i class="bi bi-box-arrow-in-right me-1"></i>登录
-        </button>
-      </form>
-
-      <div class="d-flex justify-content-between mt-3">
-        <a href="/home">返回首页</a><a href="/guide#accounts">演示手册与账号</a>
-      </div>
-      {% if config.CLASSROOM %}
-      <details class="mt-4 small text-secondary">
-        <summary>课程测试账号</summary>
-        <p class="mt-2 mb-1">负责人 lina，外部作者 zhaolei，研究所管理员 admin，数据使用者 sunhao。统一密码 Demo@2026。</p>
-      </details>
-      {% endif %}
-    </div>
-  </div>
-</div>
-<script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+      <button class="btn btn-primary w-100 py-2 mt-4" type="submit" {% if static_site %}disabled{% endif %}>登录</button>
+    </form>
+    <p id="signin-note" role="status">{% if static_site %}仅限课程账号，登录后进入云端工作台。{% else %}登录后将回到你访问的页面。{% endif %}</p>
+    <a href="{{ help }}#accounts" target="_blank" rel="noopener">查看账号说明 ↗</a>
+  </article>
+</main>
+<footer class="wrap portal-footer">科研汇交 · 课程环境，请仅使用模拟资料</footer>
+<script>
+const reveal = document.getElementById('reveal');
+const pwd = document.getElementById('password');
+reveal.onclick = () => {
+  const show = pwd.type === 'password';
+  pwd.type = show ? 'text' : 'password';
+  reveal.setAttribute('aria-pressed', String(show));
+  reveal.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  reveal.firstElementChild.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+};
+{% if static_site %}
+const form = document.querySelector('form');
+const expires = {{ expiry|tojson }};
+function available() {
+  const active = !!form.getAttribute('action') && (!expires || Date.now() < Date.parse(expires));
+  form.querySelector('[type=submit]').disabled = !active;
+  if (!active) {
+    form.removeAttribute('action');
+    document.getElementById('signin-note').textContent = '本期在线服务已结束，仍可查阅图文指南。';
+  }
+  return active;
+}
+form.addEventListener('submit', e => { if (!available()) e.preventDefault(); });
+window.addEventListener('pageshow', available);
+document.addEventListener('visibilitychange', available);
+available();
+{% endif %}
+</script>
 </body>
 </html>
