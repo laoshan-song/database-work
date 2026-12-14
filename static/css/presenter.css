@@ -1,0 +1,51 @@
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-columns:clamp(302px,27vw,390px) minmax(0,1fr);height:100vh;height:100dvh;font:15px/1.7 'Segoe UI','Microsoft YaHei',sans-serif;color:#172638}
+aside,main{display:flex;flex-direction:column;min-height:0;min-width:0}
+aside{background:#f4f6f9;border-right:1px solid #d8dfe6}
+header,.tools,.controls,.rail,.attempt{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,.tools{height:52px;flex-shrink:0;border-bottom:1px solid #e0e5eb;padding:0 22px}
+header b{font-size:17px}
+a,button{font:inherit;font-size:14px;color:#28567b;cursor:pointer;text-decoration:none}
+button{border:1px solid #ccd5df;padding:5px 12px;background:white;border-radius:6px}
+button:hover,.rail a:hover{background:#e8eef4}
+button:disabled{opacity:.4;cursor:default}
+.rail{padding:20px 22px 6px;gap:6px}
+.rail a{background:white;border:1px solid #dce3eb;color:#50677d;flex:1;border-radius:5px;text-align:center;padding:4px 0;font-weight:600}
+.rail a[aria-current=step],#next{background:#203d59;border-color:#203d59;color:white}
+#scroll{overflow:auto;flex:1;padding:18px 23px}
+small,h2{color:#45627f;font-size:13px;font-weight:650;letter-spacing:.04em}
+h1{font-size:23px;line-height:1.42;margin:9px 0 20px}
+h2{margin:20px 0 5px}
+p{margin:0 0 15px}
+details,.identity{font-size:14px;color:#42576b}
+details{margin:12px 0;padding-top:12px;border-top:1px solid #dbe3eb}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0}
+.identity{background:#e5ecf3;padding:10px;border-radius:5px}
+.attempt{font-size:13px;padding:4px 0}
+.controls{padding:15px 22px;border-top:1px solid #dce2ea}
+.controls button{padding:8px 14px}
+#next{flex:1}
+.tools{justify-content:flex-start;background:#fff;color:#667788;font-size:13px}
+.tools span{margin-right:auto}
+.tools button,.tools a{font-size:13px}
+iframe{flex:1;width:100%;min-height:0;border:none}
+.collapsed{grid-template-columns:1fr}
+.collapsed aside{display:none}
+dialog{max-width:min(92vw,780px);border:none;border-radius:9px;padding:24px}
+dialog::backdrop{background:#10233866}
+dialog form{text-align:right}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:740px){
+ body{grid-template-columns:100%;grid-template-rows:40% 60%}
+ .collapsed{grid-template-rows:100%}
+ header,.tools{height:40px;padding:0 10px}
+ .rail{padding:6px 12px}
+ .rail a{padding:0}
+ #scroll{padding:4px 14px}
+ h1{font-size:18px;margin:3px 0}
+ h2{margin-top:6px}
+ .controls{padding:6px 12px}
+ .controls button,.tools button{padding:4px 8px}
+ .tools span{font-size:0}
+}

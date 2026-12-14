@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>我的下载申请</title>
+<link href="static/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="static/css/bootstrap-icons.css" rel="stylesheet"/>
+<link href="static/css/app.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="mast">
+<div class="wrap mast-row">
+<a class="wordmark" href="paper.html"><i class="bi bi-journals"></i> 科研汇交</a>
+<nav aria-label="主导航" class="primary-nav"><a href="paper.html">论文</a><a href="revisions.html">两次提交</a><a href="r2.html">查图表来源</a><a href="files.html">找文件</a><a aria-current="page" href="grants.html">下载申请</a></nav>
+
+</div>
+</header>
+<div class="wrap">
+<main class="main" id="main-content">
+<div class="topbar">
+<div>
+<h1 class="page-title">我的下载申请</h1>
+<div class="page-sub">孙浩 · 数据使用者</div>
+</div>
+<div class="topbar-meta">
+</div>
+</div>
+
+<div class="stream">
+<article class="entry">
+<div>
+<h3>实验原始数据 V1</h3>
+<div class="byline">面向科研数据汇交的多版本溯源方法研究</div>
+<div class="byline">
+<span class="badge text-bg-success">生效中</span> · 已下载 1 / 5 次 · 有效至 2026-12-21 11:24
+      </div>
+<details class="mt-2 small"><summary>申请记录</summary>论文复现实验需要原始数据，仅用于方法对比。<br/>同意，限 7 天内下载，最多 5 次。</details>
+</div>
+
+</article>
+<article class="entry">
+<div>
+<h3>图3 对比曲线 V1</h3>
+<div class="byline">面向科研数据汇交的多版本溯源方法研究</div>
+<div class="byline">待审批 · 2026-12-14 11:24</div>
+<details class="mt-2 small"><summary>申请记录</summary>需要核对图 3 的原始绘图数据。<br/>暂无审批意见</details>
+</div>
+
+</article>
+</div>
+</main>
+</div>
+<script src="static/js/bootstrap.bundle.min.js"></script>
+<script>
+function showSection() {
+  const tab = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]'))
+    .find(button => button.dataset.bsTarget === location.hash);
+  if (tab) {
+    bootstrap.Tab.getOrCreateInstance(tab).show();
+    tab.closest('ul').scrollIntoView({block: 'nearest'});
+  }
+}
+window.addEventListener('hashchange', showSection);
+document.addEventListener('shown.bs.tab', event => {
+  if (event.target.dataset.bsTarget) history.replaceState(null, '', event.target.dataset.bsTarget);
+});
+showSection();
+</script>
+</body>
+</html>

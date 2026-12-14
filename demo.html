@@ -2,201 +2,181 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一篇论文如何通过审核 · 科研汇交</title>
-<link href="static/css/bootstrap.min.css" rel="stylesheet">
-<link href="static/css/app.css" rel="stylesheet">
+<title>分屏演示 · 论文与实验数据</title>
+<link rel="stylesheet" href="static/css/presenter.css">
 </head>
-<body class="walk">
-<header class="mast"><div class="wrap mast-row">
-<a class="wordmark" href="index.html">科研汇交</a>
-<span>数据库系统概论　/　课堂案例</span>
-<a href="guide.html" class="ms-auto">图文手册</a><a href="index.html">登录平台</a>
-</div></header>
-<main class="wrap">
+<body>
 
-<nav class="walk-nav" aria-label="案例步骤">
-<a href="#step1"><b>01</b> 作者确认</a><a href="#step2"><b>02</b> 审核修改</a><a href="#step3"><b>03</b> 图表来源</a><a href="#step4"><b>04</b> 下载权限</a>
-</nav>
-
-<section class="stage" id="step1" >
-  <div class="walk-copy">
-    <small>第 1 步 / 4　·　35 秒</small>
-    <h1 tabindex="-1">谁提交了这篇论文？</h1>
-    <p>李娜提交了论文、代码和实验数据。其他作者要核对署名和文件，全部确认后，负责人才能正式送审。</p>
-    <a class="more"  href="paper.html" target="_blank" rel="noopener">打开论文和文件 ↗</a>
+<aside id="notes">
+  <header><b>课堂演示</b><a target="_blank" rel="noopener" href="guide.html">图文手册 ↗</a></header>
+  <div class="rail" aria-label="跳转步骤"><a href="#step1" title="论文与文件" aria-label="第 1 步 论文与文件">1</a><a href="#step2" title="作者确认" aria-label="第 2 步 作者确认">2</a><a href="#step3" title="退回与修改" aria-label="第 3 步 退回与修改">3</a><a href="#step4" title="对比实验" aria-label="第 4 步 对比实验">4</a><a href="#step5" title="核对原件" aria-label="第 5 步 核对原件">5</a><a href="#step6" title="下载权限" aria-label="第 6 步 下载权限">6</a></div>
+  <div id="scroll">
+  
+  <section id="step1" data-target="paper.html" >
+    <small>01 / 06　论文与文件 · 40 秒</small>
+    <h1>这篇论文交了什么？</h1>
+    
+    <h2>操作</h2><p>在右边点「材料」，再点「论文稿」，看同一篇论文下的文件和两版稿件。</p>
+    <h2>讲解</h2><p>老师，如果论文里的图改过一次，怎么知道它用的是哪份数据？我们把论文、代码和原始数据放在一起，每次修改都保留旧版本。</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>一篇论文有多份材料，每份材料可以有多个版本。文件和论文靠编号关联。</p>
+    
+    </details>
+    
+  </section>
+  
+  <section id="step2" data-target="round-2.html" hidden>
+    <small>02 / 06　作者确认 · 40 秒</small>
+    <h1>谁同意提交这些文件？</h1>
+    
+    <h2>操作</h2><p>点「作者」看四位作者，再点「确认历史」，查看每个人的确认记录。</p>
+    <h2>讲解</h2><p>李娜负责提交，另外三位作者也要核对。作者都同意后，负责人才能送审。修改后要重新确认。</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>数据库为每轮提交分别保存作者名单和确认记录。旧轮次的确认不计入新一轮。</p>
+    
+    <button type="button" data-sql="0">查看样例查询 ↗</button>
+    
+    </details>
+    
+  </section>
+  
+  <section id="step3" data-target="revisions.html" hidden>
+    <small>03 / 06　退回与修改 · 55 秒</small>
+    <h1>为什么第二次才通过？</h1>
+    
+    <h2>操作</h2><p>先读第 1 轮退回意见，再看第 2 轮。向下滚动，找「运行环境说明」的两个版本。</p>
+    <h2>讲解</h2><p>第一版没说明关键软件的版本，别人很难重复实验。第二版补上了 CUDA 12.4 和驱动版本。审核通过后，第一版仍能打开。</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>两轮提交各自引用当时的文件版本。新版不会覆盖旧版，审核意见也留在原来那一轮。</p>
+    
+    <button type="button" data-sql="1">查看样例查询 ↗</button>
+    
+    </details>
+    
+  </section>
+  
+  <section id="step4" data-target="r2.html" hidden>
+    <small>04 / 06　对比实验 · 55 秒</small>
+    <h1>图 3 的 92.6% 从哪里来？</h1>
+    
+    <h2>操作</h2><p>点右上角「R1 · V1」，看准确率，再切回「R2 · V2」。向下找运行日志。</p>
+    <h2>讲解</h2><p>第一次是 92.3%，第二次是 92.6%。随机种子也变了，所以不能说是软件升级带来了这 0.3 个百分点的变化。</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>图表结果关联具体实验。实验记录同时指向当时使用的代码、原始数据、配置和日志版本。</p>
+    
+    <button type="button" data-sql="2">查看样例查询 ↗</button>
+    
+    </details>
+    
+  </section>
+  
+  <section id="step5" data-target="material-2.html" hidden>
+    <small>05 / 06　核对原件 · 40 秒</small>
+    <h1>怎样拿到当时的文件？</h1>
+    
+    <h2>操作</h2><p>看文件名、版本和 SHA-256。点击下载，打开 raw_data.csv。</p>
+    <h2>讲解</h2><p>这里就是图 3 用过的原始数据。即使文件改了名字，也可以重新计算文件指纹，核对内容是否相同。</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>数据库把文件内容的指纹与版本一起保存。下载的是关联到这次实验的版本。</p>
+    
+    </details>
+    
+  </section>
+  
+  <section id="step6" data-target="grants.html" hidden>
+    <small>06 / 06　下载权限 · 70 秒</small>
+    <h1>别人也能随便下载吗？</h1>
+    
+    <h2>操作</h2><p>展开「实验原始数据 V1」下面的「申请记录」，指出批准期限和已下载次数。</p>
+    <h2>讲解</h2><p>其他人要先申请。比如孙浩获批 7 天内下载 5 次，超过期限或用完次数就不能再下。我们既能查到每张图的来源，也能控制谁可以用这份数据。</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>下载时，数据库在一个事务里锁定授权记录，检查期限和剩余次数，计数并写入访问日志。</p>
+    
+    <button type="button" data-sql="3">查看样例查询 ↗</button>
+    
+    </details>
+    <details>
+      <summary>第 6 次下载会怎样？</summary>
+      <p>发布时在独立 PostgreSQL 库中实测。初始计数为 1，测试结束后已回滚。</p>
+      <div class="attempt"><span>第 2 次</span><b>下载已记录</b><span>2 / 5</span></div><div class="attempt"><span>第 3 次</span><b>下载已记录</b><span>3 / 5</span></div><div class="attempt"><span>第 4 次</span><b>下载已记录</b><span>4 / 5</span></div><div class="attempt"><span>第 5 次</span><b>下载已记录</b><span>5 / 5</span></div><div class="attempt"><span>第 6 次</span><b>下载次数已用尽</b><span>5 / 5</span></div>
+    </details>
+  </section>
+  
   </div>
-  <article class="proof">
-  
-    <small>第 2 次提交　·　作者确认记录</small>
-    <h2>面向科研数据汇交的多版本溯源方法研究</h2>
-    <div class="fact"><span>李娜 <small>负责人</small><strong class="ok">✓ 已确认</strong></div><div class="fact"><span>王强 <small>共同作者</small><strong class="ok">✓ 已确认</strong></div><div class="fact"><span>陈静 <small>共同作者</small><strong class="ok">✓ 已确认</strong></div><div class="fact"><span>赵磊 <small>共同作者</small><strong class="ok">✓ 已确认</strong></div>
-    <a href="round-2.html#b-authors" target="_blank" rel="noopener">核对本轮署名和确认记录 ↗</a>
-  
-  </article>
-  <details class="explain">
-    <summary>数据库怎么做的？　为什么要存每位作者的确认？</summary>
-    <p>同一篇论文可能修改多次。每次提交都保存当时的作者名单和确认记录，上一轮的同意不能代替这一轮。</p>
-    <small>生成本页样例的 PostgreSQL 查询 · 课程数据</small>
-    <pre><code>SELECT person_name, current_state
+  <div class="controls"><button id="back">上一步</button><button id="next">下一步 →</button></div>
+</aside>
+<main>
+  <div class="tools"><button id="hide" aria-expanded="true" aria-controls="notes">收起讲解</button>
+    <span>样例库 · 只读</span>
+    <button id="restore">回到本步</button>
+    <a id="pop" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <iframe title="论文与实验数据平台" name="system"></iframe>
+</main>
+
+<dialog><form method="dialog"><button>关闭 ×</button></form><h2>本步使用的 PostgreSQL 查询</h2>
+<pre hidden>SELECT person_name, current_state
 FROM v_confirmation_detail
 WHERE batch_id = 2
-ORDER BY author_order</code></pre>
-  </details>
-  <div class="pager">
-    <span>只读样例 · 不会改变线上数据</span>
-    <a class="btn btn-primary" href="#step2">下一步 · 审核修改 →</a>
-  </div>
-</section>
-
-<section class="stage" id="step2" hidden>
-  <div class="walk-copy">
-    <small>第 2 步 / 4　·　45 秒</small>
-    <h1 tabindex="-1">为什么第一次没通过？</h1>
-    <p>只给代码还不够。第一次提交没写清运行软件的版本，别人很难重做实验。第二次补齐后，研究所才同意保存这份成果。</p>
-    <a class="more"  href="revisions.html" target="_blank" rel="noopener">打开两次提交的对比 ↗</a>
-  </div>
-  <article class="proof">
-  
-    
-    <div class="verdict"><b class="">第 1 次 · 退回修改</b>
-    <p>运行环境说明缺少关键软件版本（CUDA），请补充后重新提交。</p></div>
-    
-    <div class="verdict"><b class="ok">第 2 次 · 通过并保存</b>
-    <p>补充材料完整，审核通过并归档。</p></div>
-    
-    <div class="fact"><span>运行环境说明</span><strong>第 1 版　→　第 2 版</strong></div><div class="fact"><span>结果指标</span><strong>第 1 版　→　第 2 版</strong></div><div class="fact"><span>运行日志</span><strong>第 1 版　→　第 2 版</strong></div>
-  
-  </article>
-  <details class="explain">
-    <summary>数据库怎么做的？　旧文件会被覆盖吗？</summary>
-    <p>一篇论文对应多轮提交。每一轮都引用当时的文件版本，补交新版后仍能打开旧稿和退回意见。</p>
-    <small>生成本页样例的 PostgreSQL 查询 · 课程数据</small>
-    <pre><code>SELECT b.round_no, b.status, r.comment
+ORDER BY author_order</pre><pre hidden>SELECT b.round_no, b.status, r.comment
 FROM submission_batch b
 JOIN admin_review r USING (batch_id)
 WHERE b.paper_id = 1 AND r.action IN (&#39;RETURN&#39;, &#39;APPROVE&#39;)
-ORDER BY b.round_no</code></pre>
-  </details>
-  <div class="pager">
-    <a href="#step1">← 上一步</a>
-    <a class="btn btn-primary" href="#step3">下一步 · 图表来源 →</a>
-  </div>
-</section>
-
-<section class="stage" id="step3" hidden>
-  <div class="walk-copy">
-    <small>第 3 步 / 4　·　60 秒</small>
-    <h1 tabindex="-1">图 3 的 92.6% 来自哪次实验？</h1>
-    <p>切换两次实验，比较准确率和日志。两次使用同一份代码和数据，但随机种子也变了，不能断言软件升级提高了准确率。</p>
-    <a class="more" id=run-link href="r2.html" target="_blank" rel="noopener">查看图 3 与原始文件 ↗</a>
-  </div>
-  <article class="proof">
-  
-    <div class="runs"><button type="button" aria-pressed="false" data-run="1">第 1 次实验 · R1</button><button type="button" aria-pressed="true" data-run="2">第 2 次实验 · R2</button></div>
-    <div data-result="1" hidden aria-live="polite">
-    <small>图 3　·　验证准确率</small>
-    <div class="score">92.3%</div>
-    <div class="fact"><span>随机种子</span><b>42</b></div>
-    <div class="fact"><span>软件版本</span><b>Python 3.12.4 · PyTorch 2.4.1</b></div>
-    <div class="fact"><span>实验日志</span><a href="files/run_r1.log" download>run_r1.log ↓</a></div>
-    <a href="material-2.html" target="_blank" rel="noopener">核对实验原始数据 · 第 1 版 ↗</a>
-    </div><div data-result="2"  aria-live="polite">
-    <small>图 3　·　验证准确率</small>
-    <div class="score">92.6%</div>
-    <div class="fact"><span>随机种子</span><b>2026</b></div>
-    <div class="fact"><span>软件版本</span><b>CUDA 12.4 · NVIDIA Driver 550.54</b></div>
-    <div class="fact"><span>实验日志</span><a href="files/run_r2.log" download>run_r2.log ↓</a></div>
-    <a href="material-2.html" target="_blank" rel="noopener">核对实验原始数据 · 第 1 版 ↗</a>
-    </div>
-  
-  </article>
-  <details class="explain">
-    <summary>数据库怎么做的？　怎么证明找对了文件？</summary>
-    <p>图表结果关联一次实验，实验再关联当时用的代码、数据和日志版本。点开日志就能核对数值，下载后还可以对照文件指纹。</p>
-    <small>生成本页样例的 PostgreSQL 查询 · 课程数据</small>
-    <pre><code>SELECT r.run_label, e.metric_summary, r.parameters-&gt;&gt;&#39;seed&#39; AS seed,
+ORDER BY b.round_no</pre><pre hidden>SELECT r.run_label, e.metric_summary, r.parameters-&gt;&gt;&#39;seed&#39; AS seed,
        r.software_env, f.storage_key, r.data_version_id, r.code_version_id
 FROM experiment_result e
 JOIN experiment_run r USING (run_id)
 JOIN material_version m ON m.material_version_id = r.log_version_id
 JOIN file_object f USING (file_id)
 WHERE e.result_id IN (1, 2)
-ORDER BY r.run_id</code></pre>
-  </details>
-  <div class="pager">
-    <a href="#step2">← 上一步</a>
-    <a class="btn btn-primary" href="#step4">下一步 · 下载权限 →</a>
-  </div>
-</section>
-
-<section class="stage" id="step4" hidden>
-  <div class="walk-copy">
-    <small>第 4 步 / 4　·　40 秒</small>
-    <h1 tabindex="-1">审核通过后，谁都能下载吗？</h1>
-    <p>受限文件仍要单独申请。管理员可以限定具体的文件版本、有效天数和下载次数。下面是样例库中的一笔已批准申请。</p>
-    <a class="more"  href="guide.html#sharing" target="_blank" rel="noopener">看申请和审批步骤 ↗</a>
-  </div>
-  <article class="proof">
-  
-    <small>孙浩 的下载申请　·　样例记录</small>
-    <h2>实验原始数据 · 第 1 版</h2>
-    <div class="fact"><span>获批期限</span><b>7 天</b></div>
-    <div class="fact"><span>已下载</span><b>1 / 5 次</b></div>
-    <div class="ticks"><span class="used"></span><span class=""></span><span class=""></span><span class=""></span><span class=""></span></div>
-    <p>有效期内还可下载 <b>4 次</b>。到期或用完后需要重新申请。</p>
-    <details class="verify">
-      <summary>第 6 次还能下载吗？查看实测结果</summary>
-      <p>发布时在独立的 PostgreSQL 样例库中调用下载函数。以下是实际返回值，测试后已回滚。</p>
-      <div class="fact"><span>第 2 次</span><b class="ok">下载已记录</b><span>计数 2</span></div><div class="fact"><span>第 3 次</span><b class="ok">下载已记录</b><span>计数 3</span></div><div class="fact"><span>第 4 次</span><b class="ok">下载已记录</b><span>计数 4</span></div><div class="fact"><span>第 5 次</span><b class="ok">下载已记录</b><span>计数 5</span></div><div class="fact"><span>第 6 次</span><b class="">下载次数已用尽</b><span>计数 5</span></div>
-      <code>SELECT * FROM sp_register_download(1);</code>
-    </details>
-  
-  </article>
-  <details class="explain">
-    <summary>数据库怎么做的？　怎样避免两个人同时点下载，超过次数限制？</summary>
-    <p>数据库在同一个事务里锁定授权记录、检查剩余次数并计数。操作失败就回滚，下载记录也能查到。</p>
-    <small>生成本页样例的 PostgreSQL 查询 · 课程数据</small>
-    <pre><code>SELECT p.name, m.name AS filename, v.version_no, g.download_count,
+ORDER BY r.run_id</pre><pre hidden>SELECT p.name, m.name AS filename, v.version_no, g.download_count,
        g.max_downloads, g.valid_to::date - g.valid_from::date AS days
 FROM v_access_grant_status g
 JOIN account a USING (account_id)
 JOIN person p USING (person_id)
 JOIN material_version v USING (material_version_id)
 JOIN material m USING (material_id)
-WHERE g.grant_id = 1</code></pre>
-  </details>
-  <div class="pager">
-    <a href="#step3">← 上一步</a>
-    <a class="btn btn-primary" href="index.html">登录平台做一次实操 →</a>
-  </div>
-</section>
+WHERE g.grant_id = 1</pre></dialog>
 
-</main>
 <script>
-const parts = [...document.querySelectorAll('.stage')];
-const tabs = [...document.querySelectorAll('.walk-nav a')];
-function showStep(){
-  const index = Math.max(0, tabs.findIndex(t=>t.hash===location.hash));
-  parts.forEach((p,i)=>{
-    p.hidden=i!==index;
-    tabs[i].setAttribute('aria-current',i===index?'step':'false');
-  });
-  requestAnimationFrame(()=>window.scrollTo(0,0));
-  parts[index].querySelector('h1').focus({preventScroll:true});
+const one = s=>document.querySelector(s);
+const steps = [...document.querySelectorAll('section')];
+const nav = [...document.querySelectorAll('.rail a')];
+let current=0;
+function restore(){
+  const url=steps[current].dataset.target;
+  one('iframe').src=url;
+  one('#pop').href=url;
 }
-addEventListener('hashchange',showStep);
-showStep();
-document.querySelectorAll('[data-run]').forEach(button=>button.onclick=()=>{
-  document.querySelector('#run-link').href = 'r'+button.dataset.run+'.html';
-  document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
-  document.querySelectorAll('[data-result]').forEach(d=>d.hidden=d.dataset.result!==button.dataset.run);
+function show(){
+  current=Math.max(0,steps.findIndex(s=>'#'+s.id===location.hash));
+  steps.forEach((s,i)=>{
+    s.hidden=i!==current;
+    nav[i].setAttribute('aria-current',i===current?'step':'false');
+  });
+  one('#scroll').scrollTop=0;
+  one('#back').disabled=current===0;
+  one('#next').textContent=current===steps.length-1?'重新演示 ↺':'下一步 →';
+  restore();
+}
+function move(n){
+  history.replaceState(null,'','#'+steps[n].id);
+  show();
+}
+nav.forEach((a,i)=>a.onclick=e=>{e.preventDefault();move(i)});
+one('#back').onclick=()=>move(Math.max(0,current-1));
+one('#next').onclick=()=>move((current+1)%steps.length);
+one('#restore').onclick=restore;
+one('#hide').onclick=()=>{
+  let hidden=document.body.classList.toggle('collapsed');
+  one('#hide').textContent=hidden?'展开讲解':'收起讲解';
+  one('#hide').setAttribute('aria-expanded',String(!hidden));
+};
+document.querySelectorAll('[data-sql]').forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll('pre').forEach((pre,i)=>pre.hidden=i!==Number(btn.dataset.sql));
+  one('dialog').showModal();
 });
+addEventListener('hashchange',show);
 addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-  const index=parts.findIndex(p=>!p.hidden);
-  if(e.key==='ArrowRight'&&index<3)location.hash=tabs[index+1].hash;
-  if(e.key==='ArrowLeft'&&index>0)location.hash=tabs[index-1].hash;
+  if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+  if(e.key==='ArrowRight'&&current<steps.length-1)move(current+1);
+  if(e.key==='ArrowLeft'&&current>0)move(current-1);
 });
+show();
 </script>
 </body>
 </html>
