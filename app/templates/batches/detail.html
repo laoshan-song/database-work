@@ -24,25 +24,37 @@
 {% block content %}
 
 <div class="row g-3">
-  <div class="col-12 col-xl-8">
+  <div class="col-12 col-lg-8">
     <div class="card">
       <div class="card-header">
         <span>
           {{ m.batch_badge(batch.status) }}
           <span class="ms-2 small text-muted fw-normal">发起人 {{ batch.initiator_name }} · {{ batch.created_at|dt }}</span>
         </span>
-        <span class="small fw-normal text-muted">冻结于 {{ batch.frozen_at|dt }}</span>
+        <span class="small fw-normal text-muted">
+          {% if batch.frozen_at %}冻结于 {{ batch.frozen_at|dt }}{% else %}尚未冻结{% endif %}
+        </span>
       </div>
       <div class="card-body">
         <div class="mb-3">
           <div class="d-flex justify-content-between small mb-1">
             <span class="text-muted">作者确认进度</span>
-            <span class="fw-semibold">{{ confirmed_count }} / {{ batch.author_count }}</span>
+            <span class="small text-muted">第 {{ batch.round_no }} 轮</span>
           </div>
           {{ m.progress(confirmed_count, batch.author_count) }}
+          {% if batch.status == 'PENDING_AUTHORS' %}
+          <p class="small text-muted mt-2 mb-0">待确认：{{ authors|rejectattr("current_state","equalto","CONFIRM")|map(attribute="person_name")|join("、") }}。全员确认后由负责人提交审核。</p>
+          {% elif batch.status == 'READY_TO_SUBMIT' %}
+          <p class="small text-muted mt-2 mb-0">全员已确认，等待论文负责人提交审核。</p>
+          {% elif batch.status == 'PENDING_ADMIN' %}
+          <p class="small text-muted mt-2 mb-0">已正式提交，等待主管研究所管理员受理。</p>
+          {% endif %}
         </div>
 
-        <div class="detail-grid">
+        {% if can_confirm or admin_can_review or perms.owner %}
+        <a class="btn btn-sm btn-outline-primary mb-2 d-lg-none" href="#actions">{{ "处理确认" if can_confirm and my_author.current_state!="CONFIRM" else "查看可用操作" }} ↓</a>
+        {% endif %}
+        <details><summary>本轮论文稿与冻结信息</summary><div class="detail-grid mt-3">
           <div class="k">标题快照</div><div class="v fw-semibold">{{ batch.title_snapshot }}</div>
           <div class="k">摘要快照</div><div class="v">{{ batch.abstract_snapshot or '—' }}</div>
           <div class="k">关键词</div><div class="v">{{ batch.keywords_snapshot or '—' }}</div>
@@ -51,7 +63,7 @@
           <div class="k">DOI</div><div class="v">{{ batch.doi_snapshot or '—' }}</div>
           <div class="k">公开范围</div><div class="v">{{ m.visibility_badge(batch.visibility_snapshot) }}</div>
           <div class="k">论文版本</div><div class="v">
-            {% if batch.paper_version_id %}#{{ batch.paper_version_id }}{% else %}—{% endif %}
+            {% if batch.paper_version_id %}<a href="{{ url_for('papers.download_manuscript', version_id=batch.paper_version_id) }}">下载本轮论文稿 #{{ batch.paper_version_id }}</a>{% else %}—{% endif %}
           </div>
           <div class="k">提交时间</div><div class="v">{{ batch.submitted_at|dt }}</div>
           <div class="k">结束时间</div><div class="v">{{ batch.ended_at|dt }}{% if batch.ended_reason %}（{{ batch.ended_reason }}）{% endif %}</div>
@@ -60,51 +72,36 @@
         <div class="callout mt-3 small">
           批次内容在发起确认时冻结：作者名单、材料版本与实验运行均以快照为准。
           后续上传的新版本不会改变本轮送审内容。
-        </div>
+        </div></details>
       </div>
     </div>
 
     <ul class="nav nav-tabs tabs-line mt-3">
-      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#b-authors" type="button">作者确认</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-materials" type="button">材料清单（{{ materials|length }}）</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-exp" type="button">实验运行（{{ experiments|length }}）</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-history" type="button">操作流水（{{ history|length }}）</button></li>
-      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-review" type="button">审核记录（{{ reviews|length }}）</button></li>
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#b-authors" type="button">作者</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-materials" type="button">材料 {{ materials|length }}</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-exp" type="button">实验 {{ experiments|length }}</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-history" type="button">确认历史</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#b-review" type="button">审核记录</button></li>
     </ul>
 
     <div class="tab-content">
       <div class="tab-pane fade show active" id="b-authors">
         <div class="card border-top-0" style="border-radius:0 0 12px 12px;">
-          <div class="table-responsive">
-            <table class="table table-hover align-middle">
-              <thead><tr><th>序</th><th>作者</th><th>单位</th><th>状态</th><th>操作时间</th><th>意见</th><th>历史</th></tr></thead>
-              <tbody>
-                {% for a in authors %}
-                <tr>
-                  <td>{{ a.author_order }}</td>
-                  <td>
-                    <a class="text-decoration-none" href="{{ url_for('org.person_detail', person_id=a.person_id) }}">{{ a.person_name }}</a>
-                    {% if a.is_owner %}<span class="badge text-bg-primary">负责人</span>{% endif %}
-                    {% if a.is_corresponding %}<span class="badge text-bg-info">通讯</span>{% endif %}
-                    {% if a.person_id == g.user.person_id %}<span class="badge text-bg-dark">我</span>{% endif %}
-                    <div class="small text-muted">{{ a.employee_no }}</div>
-                  </td>
-                  <td class="small">
-                    {{ '外部' if a.is_external else '内部' }}
-                    <div class="text-muted">{{ a.affiliation_snapshot }}</div>
-                  </td>
-                  <td>{{ m.confirm_badge(a.current_state) }}</td>
-                  <td class="small text-muted">{{ a.acted_at|dt }}</td>
-                  <td class="small">{{ a.comment or '—' }}</td>
-                  <td>{{ a.history_count }}</td>
-                </tr>
-                {% else %}
-                <tr><td colspan="7">{{ m.empty('本批次没有作者快照') }}</td></tr>
-                {% endfor %}
-              </tbody>
-            </table>
+          {% for a in authors %}
+          <div class="author-line">
+            <span class="ordinal">{{ a.author_order }}</span>
+            <div>
+              <strong>{{ a.person_name }}</strong>{% if a.person_id==g.user.person_id %}（我）{% endif %}
+              {% if a.is_owner %}<small> · 负责人</small>{% endif %}
+              {% if a.is_corresponding %}<small> · 通讯作者</small>{% endif %}
+              <div class="byline">{{ '外部 · ' if a.is_external }}{{ a.affiliation_snapshot or '未填写单位' }}</div>
+              {% if a.comment %}<div class="small">{{ a.comment }}</div>{% endif %}
+            </div>
+            <div class="text-end">{{ m.confirm_badge(a.current_state) }}
+              {% if a.acted_at %}<div class="byline">{{ a.acted_at|dt }}</div>{% endif %}
+            </div>
           </div>
-
+          {% else %}{{ m.empty('本批次没有作者') }}{% endfor %}
           {% if batch.status == 'DRAFT' %}
           <div class="card-body border-top">
             <div class="small text-muted">
@@ -118,36 +115,36 @@
       <div class="tab-pane fade" id="b-materials">
         <div class="card border-top-0" style="border-radius:0 0 12px 12px;">
           <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table stack-table table-hover align-middle">
               <thead><tr><th>类型</th><th>材料</th><th>版本</th><th>SHA-256</th><th>文件</th><th>当前最新</th><th></th></tr></thead>
               <tbody>
                 {% for mt in materials %}
                 <tr>
-                  <td>{{ m.material_badge(mt.material_type) }}</td>
-                  <td>{{ mt.material_name_snapshot }}</td>
-                  <td>V{{ mt.version_no_snapshot }}</td>
-                  <td><span class="sha" title="{{ mt.sha256_snapshot }}">{{ mt.sha256_snapshot[:16] }}…</span></td>
-                  <td class="small">{{ mt.original_name }} <span class="text-muted">{{ mt.size_bytes|size }}</span></td>
-                  <td>
+                  <td data-heading="类型">{{ m.material_badge(mt.material_type) }}</td>
+                  <td data-heading="材料">{{ mt.material_name_snapshot }}</td>
+                  <td data-heading="版本">V{{ mt.version_no_snapshot }}</td>
+                  <td data-heading="SHA-256"><span class="sha" title="{{ mt.sha256_snapshot }}">{{ mt.sha256_snapshot[:16] }}…</span></td>
+                  <td data-heading="文件" class="small">{{ mt.original_name }} <span class="text-muted">{{ mt.size_bytes|size }}</span></td>
+                  <td data-heading="当前最新">
                     {% if mt.latest_version == mt.version_no_snapshot %}
                       <span class="badge text-bg-success">仍为最新</span>
                     {% else %}
                       <span class="badge text-bg-warning">已有 V{{ mt.latest_version }}</span>
                     {% endif %}
                   </td>
-                  <td class="text-end">
+                  <td data-heading="" class="text-end">
                     <a class="btn btn-sm btn-outline-secondary"
                        href="{{ url_for('papers.material_detail', material_version_id=mt.material_version_id) }}">详情</a>
                   </td>
                 </tr>
                 {% else %}
-                <tr><td colspan="7">{{ m.empty('本批次没有材料快照') }}</td></tr>
+                <tr><td data-heading="类型" colspan="7">{{ m.empty('本批次没有材料快照') }}</td></tr>
                 {% endfor %}
               </tbody>
             </table>
           </div>
 
-          {% if batch.status == 'DRAFT' and draft_materials %}
+          {% if batch.status == 'DRAFT' and draft_materials and (perms.owner or perms.draft) %}
           <div class="card-header border-top"><span>草稿材料勾选（当前为最新版本）</span></div>
           <div class="table-responsive">
             <table class="table align-middle mb-0">
@@ -180,7 +177,10 @@
           <div class="card-body border-bottom">
             <div class="d-flex justify-content-between align-items-start">
               <div>
-                <div class="fw-semibold">{{ e.task_title }} · {{ e.run_label }}</div>
+                <div class="fw-semibold">{{ e.task_title }} · {{ e.run_label }}
+                {% for result in e.snapshot.results or [] %}
+                  <span class="badge text-bg-light">{{ result.paper_figure_no or '结果' }} · {{ result.metric_summary or '已登记' }}</span>
+                {% endfor %}</div>
                 <div class="small text-muted">{{ e.started_at|dt }} ~ {{ e.ended_at|dt }}</div>
               </div>
               <span class="badge text-bg-{{ 'success' if e.run_status == 'SUCCESS' else 'secondary' }}">{{ e.run_status }}</span>
@@ -249,7 +249,8 @@
     </div>
   </div>
 
-  <div class="col-12 col-xl-4">
+  <div class="col-12 col-lg-4">
+    <div id="actions"></div>
     <!-- 我的确认 -->
     {% if can_confirm %}
     <div class="card mb-3">
@@ -263,8 +264,11 @@
           <textarea class="form-control form-control-sm mb-2" name="comment" rows="2"
                     placeholder="意见（提出异议时必填）"></textarea>
           <div class="d-flex gap-2">
-            <button class="btn btn-sm btn-success flex-grow-1" type="submit" name="action" value="CONFIRM">确认</button>
-            <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="WITHDRAW">撤回</button>
+            {% if my_author.current_state != "CONFIRM" %}
+            <button class="btn btn-primary flex-grow-1" type="submit" name="action" value="CONFIRM">确认</button>
+            {% else %}
+            <button class="btn btn-sm btn-outline-warning" type="submit" name="action" value="WITHDRAW">撤回确认</button>
+            {% endif %}
             <button class="btn btn-sm btn-outline-danger" type="submit" name="action" value="DISPUTE">提异议</button>
           </div>
         </form>
@@ -275,23 +279,28 @@
     </div>
     {% endif %}
 
+    {% if not (admin_can_review and batch.status in ('PENDING_ADMIN','UNDER_REVIEW')) and (not can_confirm or perms.owner) %}
     <!-- 流程操作 -->
     <div class="card mb-3">
       <div class="card-header"><span><i class="bi bi-gear me-1"></i>流程操作</span></div>
       <div class="card-body d-grid gap-2">
         {% if batch.status == 'DRAFT' %}
-          {% if perms.owner or perms.maintainer %}
+          {% if perms.owner or perms.draft %}
           <form method="post" action="{{ url_for('batches.refresh_draft', batch_id=batch.batch_id) }}">
             <button class="btn btn-sm btn-outline-secondary w-100" type="submit">刷新草稿内容</button>
           </form>
+          {% if not batch.run_ready %}
+          <div class="alert alert-warning small mb-0">请补齐一次成功运行的参数、软硬件环境、结束时间和结果，核对代码、数据、配置、日志、结果版本后刷新草稿。</div>
+          {% elif perms.owner %}
           <form method="post" action="{{ url_for('batches.start_confirmation', batch_id=batch.batch_id) }}"
                 onsubmit="return confirm('发起确认后内容将冻结，确定继续？');">
             <button class="btn btn-sm btn-primary w-100" type="submit">
               <i class="bi bi-send me-1"></i>发起作者确认
             </button>
           </form>
+          {% endif %}
           {% else %}
-          <div class="small text-muted">只有负责人或授权维护成员可以发起确认。</div>
+          <div class="small text-muted">只有负责人可以发起确认。</div>
           {% endif %}
 
         {% elif batch.status == 'READY_TO_SUBMIT' and perms.owner %}
@@ -322,10 +331,11 @@
         {% endif %}
 
         {% if perms.owner and batch.status in ('PENDING_AUTHORS', 'READY_TO_SUBMIT', 'PENDING_ADMIN') %}
+          <details class="small"><summary>撤回本轮汇交</summary>
           <form method="post" action="{{ url_for('batches.withdraw', batch_id=batch.batch_id) }}"
                 onsubmit="return confirm('撤回后本轮结束，需重新创建批次，确定？');">
             <button class="btn btn-sm btn-outline-danger w-100" type="submit">整体撤回批次</button>
-          </form>
+          </form></details>
         {% endif %}
 
         {% if can_remind %}
@@ -336,12 +346,13 @@
           </form>
         {% endif %}
 
-        {% if not (perms.owner or perms.maintainer or admin_can_review) and batch.status not in ('ARCHIVED',) %}
+        {% if not (perms.owner or perms.draft or admin_can_review) and batch.status not in ('ARCHIVED',) %}
           <div class="small text-muted">你是本批次的确认作者，仅可执行确认/撤回/异议操作。</div>
         {% endif %}
       </div>
     </div>
 
+    {% endif %}
     <!-- 管理员 -->
     {% if admin_can_review and batch.status in ('PENDING_ADMIN', 'UNDER_REVIEW') %}
     <div class="card mb-3">
@@ -373,6 +384,7 @@
     </div>
     {% endif %}
 
+    {% if other_batches|length > 1 %}
     <div class="card">
       <div class="card-header"><span><i class="bi bi-signpost-split me-1"></i>批次导航</span></div>
       <div class="list-group list-group-flush">
@@ -386,6 +398,7 @@
         {% endfor %}
       </div>
     </div>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

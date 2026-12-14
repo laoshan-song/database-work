@@ -57,7 +57,7 @@ RETURNS boolean LANGUAGE sql STABLE AS $$
           FROM paper_maintainer pm
          WHERE pm.paper_id = p_paper_id
            AND pm.person_id = p_person_id
-           AND pm.revoked_at IS NULL
+           AND pm.revoked_at IS NULL AND pm.scope = 'ALL'
     );
 $$;
 
@@ -68,10 +68,11 @@ RETURNS text LANGUAGE sql STABLE AS $$
 WITH ctx AS (
     SELECT m.paper_id,
            p.institute_id,
-           p.visibility_level,
            p.owner_person_id,
-           EXISTS (SELECT 1 FROM submission_batch b
-                    WHERE b.paper_id = p.paper_id AND b.status = 'ARCHIVED') AS archived
+           (SELECT b.visibility_snapshot FROM batch_material bm
+              JOIN submission_batch b USING(batch_id)
+             WHERE bm.material_version_id = mv.material_version_id AND b.status = 'ARCHIVED'
+             ORDER BY b.round_no DESC LIMIT 1) AS visibility_level
       FROM material_version mv
       JOIN material m ON m.material_id = mv.material_id
       JOIN paper p    ON p.paper_id = m.paper_id
@@ -87,18 +88,17 @@ SELECT CASE
     WHEN EXISTS (
         SELECT 1 FROM me m, ctx c
          WHERE m.person_id = c.owner_person_id
-            OR EXISTS (SELECT 1 FROM paper_author pa
-                        WHERE pa.paper_id = c.paper_id AND pa.person_id = m.person_id)
+            OR fn_is_institute_admin(m.person_id,c.institute_id)
+            OR EXISTS (SELECT 1 FROM batch_author ba JOIN batch_material bm USING(batch_id)
+                        WHERE bm.material_version_id = p_material_version_id AND ba.person_id = m.person_id)
             OR EXISTS (SELECT 1 FROM paper_maintainer pm
                         WHERE pm.paper_id = c.paper_id AND pm.person_id = m.person_id
                           AND pm.revoked_at IS NULL)
     ) THEN 'AUTHOR'
 
-    WHEN (SELECT archived FROM ctx)
-     AND (SELECT visibility_level FROM ctx) = 'PUBLIC' THEN 'PUBLIC'
+    WHEN (SELECT visibility_level FROM ctx) = 'PUBLIC' THEN 'PUBLIC'
 
-    WHEN (SELECT archived FROM ctx)
-     AND (SELECT visibility_level FROM ctx) = 'INSTITUTE'
+    WHEN (SELECT visibility_level FROM ctx) = 'INSTITUTE'
      AND EXISTS (
          SELECT 1
            FROM me m
@@ -215,6 +215,11 @@ BEGIN
         (SELECT pv.paper_version_id FROM paper_version pv
           WHERE pv.paper_id = p_paper_id ORDER BY pv.version_no DESC LIMIT 1));
 
+    IF v_pv IS NOT NULL AND NOT EXISTS (
+        SELECT FROM paper_version WHERE paper_id=p_paper_id AND paper_version_id=v_pv
+    ) THEN
+        RETURN ROW(false,'WRONG_PAPER','论文稿不属于本论文')::op_result;
+    END IF;
     SELECT COALESCE(max(round_no), 0) + 1 INTO v_round
       FROM submission_batch WHERE paper_id = p_paper_id;
 
@@ -252,6 +257,9 @@ BEGIN
     INSERT INTO batch_experiment (batch_id, run_id, snapshot)
     SELECT v_batch_id, r.run_id,
            jsonb_build_object(
+               'task_title', t.title,
+               'results', (SELECT jsonb_agg(to_jsonb(er) ORDER BY er.result_id)
+                             FROM experiment_result er WHERE er.run_id=r.run_id),
                'run_label', r.run_label, 'parameters', r.parameters,
                'hardware_env', r.hardware_env, 'software_env', r.software_env,
                'started_at', r.started_at, 'ended_at', r.ended_at, 'status', r.status,
@@ -312,6 +320,9 @@ BEGIN
     INSERT INTO batch_experiment (batch_id, run_id, snapshot)
     SELECT p_batch_id, r.run_id,
            jsonb_build_object(
+               'task_title', t.title,
+               'results', (SELECT jsonb_agg(to_jsonb(er) ORDER BY er.result_id)
+                             FROM experiment_result er WHERE er.run_id=r.run_id),
                'run_label', r.run_label, 'parameters', r.parameters,
                'hardware_env', r.hardware_env, 'software_env', r.software_env,
                'started_at', r.started_at, 'ended_at', r.ended_at, 'status', r.status,
@@ -322,8 +333,13 @@ BEGIN
      WHERE t.paper_id = v_b.paper_id AND r.status = 'SUCCESS';
 
     UPDATE submission_batch
-       SET author_count = (SELECT count(*) FROM batch_author WHERE batch_id = p_batch_id)
-     WHERE batch_id = p_batch_id;
+       SET author_count = (SELECT count(*) FROM batch_author WHERE batch_id = p_batch_id),
+           title_snapshot=p.title, abstract_snapshot=p.abstract, keywords_snapshot=p.keywords,
+           research_field_snapshot=p.research_field, venue_snapshot=p.venue, doi_snapshot=p.doi,
+           visibility_snapshot=p.visibility_level,
+           paper_version_id=(SELECT paper_version_id FROM paper_version WHERE paper_id=p.paper_id
+                              ORDER BY version_no DESC LIMIT 1)
+      FROM paper p WHERE p.paper_id=v_b.paper_id AND batch_id=p_batch_id;
 
     PERFORM fn_audit(p_actor_person_id, 'submission_batch', p_batch_id::text, 'REFRESH_DRAFT', NULL);
     RETURN ROW(true, 'OK', '草稿内容已刷新为当前作者与最新材料版本')::op_result;
@@ -376,6 +392,30 @@ $$;
 -- -----------------------------------------------------------------------------
 -- 发起确认：冻结本轮内容，生成作者待办与邮件邀请
 -- -----------------------------------------------------------------------------
+-- 只读取冻结快照。五个版本必须来自同一次运行且全部列入本轮清单。
+CREATE OR REPLACE FUNCTION fn_complete_run(bid bigint)
+RETURNS boolean LANGUAGE sql STABLE AS $$
+    SELECT EXISTS (
+        SELECT FROM batch_experiment e
+        CROSS JOIN LATERAL jsonb_array_elements(NULLIF(e.snapshot->'results','null'::jsonb)) res
+        WHERE e.batch_id=bid AND e.snapshot->>'status'='SUCCESS'
+          AND e.snapshot->>'ended_at' IS NOT NULL
+          AND jsonb_typeof(e.snapshot->'parameters')='object'
+          AND e.snapshot->'parameters' <> '{}'::jsonb
+          AND btrim(e.snapshot->>'hardware_env') <> ''
+          AND btrim(e.snapshot->>'software_env') <> ''
+          AND NOT EXISTS (
+              SELECT FROM (VALUES
+                ('CODE',e.snapshot->>'code_version_id'), ('RAW_DATA',e.snapshot->>'data_version_id'),
+                ('CONFIG',e.snapshot->>'config_version_id'), ('LOG',e.snapshot->>'log_version_id'),
+                ('RESULT',res->>'result_version_id')
+              ) AS required(kind,vid)
+              WHERE NOT EXISTS (SELECT FROM batch_material bm WHERE bm.batch_id=bid
+                                AND bm.material_type=kind AND bm.material_version_id=vid::bigint)
+          )
+    );
+$$;
+
 CREATE OR REPLACE FUNCTION sp_start_confirmation(
     p_batch_id        bigint,
     p_actor_person_id bigint
@@ -389,9 +429,8 @@ BEGIN
     IF v_b.status <> 'DRAFT' THEN
         RETURN ROW(false, 'BAD_STATE', '只有草稿批次可以发起确认')::op_result;
     END IF;
-    IF NOT (v_b.owner_snapshot = p_actor_person_id
-            OR fn_is_paper_maintainer(p_actor_person_id, v_b.paper_id)) THEN
-        RETURN ROW(false, 'FORBIDDEN', '只有负责人或授权维护成员可以发起确认')::op_result;
+    IF v_b.owner_snapshot IS DISTINCT FROM p_actor_person_id THEN
+        RETURN ROW(false, 'FORBIDDEN', '只有负责人可以发起确认')::op_result;
     END IF;
     IF v_b.author_count = 0 THEN
         RETURN ROW(false, 'NO_AUTHOR', '作者名单为空，不能发起确认')::op_result;
@@ -573,6 +612,10 @@ BEGIN
         END IF;
     END LOOP;
 
+    IF NOT fn_complete_run(p_batch_id) THEN
+        RETURN ROW(false, 'INCOMPLETE_RUN', '缺少完整实验。请撤回并重建批次，核对运行参数、环境及对应的五类材料版本。')::op_result;
+    END IF;
+
     UPDATE submission_batch
        SET status = 'PENDING_ADMIN', submitted_at = now()
      WHERE batch_id = p_batch_id;
@@ -590,7 +633,7 @@ BEGIN
         PERFORM fn_notify(v_admin.person_id, 'REVIEW',
                           '待审核：' || v_b.title_snapshot,
                           format('第 %s 轮批次已提交，请受理。', v_b.round_no),
-                          '/admin/batches/' || p_batch_id);
+                          '/batches/' || p_batch_id);
         PERFORM fn_queue_mail(v_admin.person_id,
                               '【汇交平台】待审核批次：' || v_b.title_snapshot,
                               format('第 %s 轮批次已提交审核。', v_b.round_no),
@@ -605,6 +648,15 @@ $$;
 -- -----------------------------------------------------------------------------
 -- 负责人整体撤回
 -- -----------------------------------------------------------------------------
+-- PostgreSQL CALL 入口与直接 SQL 调用共用同一事务逻辑。
+CREATE OR REPLACE PROCEDURE submit_for_review(IN bid bigint, IN actor bigint,
+    OUT ok boolean, OUT code text, OUT message text)
+LANGUAGE plpgsql AS $$
+BEGIN
+    SELECT r.ok, r.code, r.message INTO ok, code, message FROM sp_submit_batch(bid, actor) r;
+END;
+$$;
+
 CREATE OR REPLACE FUNCTION sp_withdraw_batch(
     p_batch_id        bigint,
     p_actor_person_id bigint
@@ -653,8 +705,7 @@ BEGIN
     SELECT * INTO v_b FROM submission_batch WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN RETURN ROW(false, 'NOT_FOUND', '批次不存在')::op_result; END IF;
 
-    IF NOT (fn_is_institute_admin(p_admin_person_id, v_b.institute_id)
-            OR fn_is_sys_admin(p_admin_person_id)) THEN
+    IF NOT fn_is_institute_admin(p_admin_person_id, v_b.institute_id) THEN
         RETURN ROW(false, 'FORBIDDEN', '只有主管研究所管理员可以受理该批次')::op_result;
     END IF;
 
@@ -684,8 +735,7 @@ BEGIN
     SELECT * INTO v_b FROM submission_batch WHERE batch_id = p_batch_id FOR UPDATE;
     IF NOT FOUND THEN RETURN ROW(false, 'NOT_FOUND', '批次不存在')::op_result; END IF;
 
-    IF NOT (fn_is_institute_admin(p_admin_person_id, v_b.institute_id)
-            OR fn_is_sys_admin(p_admin_person_id)) THEN
+    IF NOT fn_is_institute_admin(p_admin_person_id, v_b.institute_id) THEN
         RETURN ROW(false, 'FORBIDDEN', '只有主管研究所管理员可以审核该批次')::op_result;
     END IF;
 
@@ -693,7 +743,7 @@ BEGIN
         RETURN ROW(false, 'BAD_STATE', '批次尚未受理或已结束')::op_result;
     END IF;
 
-    IF p_decision NOT IN ('APPROVE', 'RETURN') THEN
+    IF p_decision IS NULL OR p_decision NOT IN ('APPROVE', 'RETURN') THEN
         RETURN ROW(false, 'BAD_ACTION', '审核结论只能是通过或退回')::op_result;
     END IF;
 
@@ -797,6 +847,10 @@ BEGIN
      WHERE mv.material_version_id = p_material_version_id;
     IF NOT FOUND THEN RETURN ROW(false, 'NOT_FOUND', '材料版本不存在')::op_result; END IF;
 
+    IF NOT EXISTS (SELECT FROM batch_material bm JOIN submission_batch b USING(batch_id)
+                    WHERE bm.material_version_id=p_material_version_id AND b.status='ARCHIVED') THEN
+        RETURN ROW(false, 'NOT_ARCHIVED', '只能申请已归档的材料版本')::op_result;
+    END IF;
     IF fn_can_view_material(p_account_id, p_material_version_id) THEN
         RETURN ROW(false, 'ALREADY_ACCESSIBLE', '您已拥有该材料的访问权限，无需申请')::op_result;
     END IF;
@@ -825,7 +879,7 @@ BEGIN
     LOOP
         PERFORM fn_notify(v_admin.person_id, 'ACCESS_REQUEST',
                           '新的材料访问申请', p_reason,
-                          '/admin/access/' || v_req_id);
+                          '/admin/access#request-' || v_req_id);
     END LOOP;
 
     PERFORM fn_audit((SELECT person_id FROM account WHERE account_id = p_account_id),
@@ -860,11 +914,13 @@ BEGIN
       JOIN paper p ON p.paper_id = m.paper_id
      WHERE mv.material_version_id = v_r.material_version_id;
 
-    IF NOT (fn_is_institute_admin(p_admin_person_id, v_inst)
-            OR fn_is_sys_admin(p_admin_person_id)) THEN
+    IF NOT fn_is_institute_admin(p_admin_person_id, v_inst) THEN
         RETURN ROW(false, 'FORBIDDEN', '只有主管研究所管理员可以审批该申请')::op_result;
     END IF;
 
+    IF p_max_downloads IS NOT NULL AND p_max_downloads <= 0 THEN
+        RETURN ROW(false, 'BAD_PARAM', '下载次数必须为正整数')::op_result;
+    END IF;
     IF p_days IS NOT NULL AND p_days <= 0 THEN
         RETURN ROW(false, 'BAD_PARAM', '授权有效期必须大于 0 天')::op_result;
     END IF;
@@ -916,8 +972,7 @@ BEGIN
       JOIN paper p ON p.paper_id = m.paper_id
      WHERE mv.material_version_id = v_g.material_version_id;
 
-    IF NOT (fn_is_institute_admin(p_admin_person_id, v_inst)
-            OR fn_is_sys_admin(p_admin_person_id)) THEN
+    IF NOT fn_is_institute_admin(p_admin_person_id, v_inst) THEN
         RETURN ROW(false, 'FORBIDDEN', '无权撤销该授权')::op_result;
     END IF;
 

@@ -3,7 +3,7 @@
 {% block title %}{{ mv.material_name }} V{{ mv.version_no }}{% endblock %}
 {% block page_title %}{{ mv.material_name }} · V{{ mv.version_no }}{% endblock %}
 {% block page_sub %}
-<a class="text-decoration-none" href="{{ url_for('papers.paper_detail', paper_id=paper.paper_id) }}">{{ paper.title }}</a>
+{{ paper.title }}
 {% endblock %}
 
 {% block content %}
@@ -24,7 +24,7 @@
           <div class="k">变更说明</div><div class="v">{{ mv.change_note or '—' }}</div>
           <div class="k">我的权限</div><div class="v">
             {% if mode %}
-              <span class="badge text-bg-success">{{ mode }}</span>
+              <span class="badge text-bg-success">{{ {'AUTHOR':'项目访问','GRANT:DOWNLOAD':'已授权下载','GRANT:VIEW':'仅查看','INSTITUTE':'研究所内部','PUBLIC':'公开'}.get(mode,mode) }}</span>
             {% else %}
               <span class="badge text-bg-secondary">无权访问</span>
             {% endif %}

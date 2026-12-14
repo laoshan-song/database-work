@@ -72,7 +72,7 @@ def create_app(config_object=Config):
     def healthz():
         from flask import jsonify
         try:
-            db.query_one("SELECT 1 AS ok")
+            db.query_one("SELECT 1 FROM srdp.submission_batch LIMIT 1")
         except Exception:  # noqa: BLE001 - 健康检查需要返回 503 触发平台重启
             app.logger.exception("health check failed")
             return jsonify(status="error"), 503
@@ -90,9 +90,9 @@ def create_app(config_object=Config):
 
     @app.errorhandler(413)
     def too_large(err):
-        from flask import flash, redirect, request
-        flash("文件超过上传大小限制", "danger")
-        return redirect(request.referrer or "/")
+        from flask import render_template
+        limit_mb = app.config["MAX_CONTENT_LENGTH"] // (1024 * 1024)
+        return render_template("errors/413.html", limit_mb=limit_mb), 413
 
     @app.errorhandler(500)
     def server_error(err):

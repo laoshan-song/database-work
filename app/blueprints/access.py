@@ -26,20 +26,7 @@ def my_access():
         """,
         (g.user["account_id"],),
     )
-    grants = query(
-        """
-        SELECT s.*, m.name AS material_name, m.material_type, mv.version_no,
-               p.paper_id, p.title
-          FROM v_access_grant_status s
-          JOIN material_version mv ON mv.material_version_id = s.material_version_id
-          JOIN material m ON m.material_id = mv.material_id
-          JOIN paper p ON p.paper_id = m.paper_id
-         WHERE s.account_id = %s
-         ORDER BY s.grant_id DESC
-        """,
-        (g.user["account_id"],),
-    )
-    return render_template("access/my_access.html", requests=requests, grants=grants)
+    return render_template("access/my_access.html", requests=requests)
 
 
 @bp.route("/access/browse")
@@ -49,27 +36,31 @@ def browse():
     material_type = request.args.get("type") or ""
     sql = [
         """
-        SELECT p.paper_id, p.title AS paper_title, p.visibility_level,
+        SELECT p.paper_id, archive.title_snapshot AS paper_title, archive.visibility_snapshot AS visibility_level,
                i.name AS institute_name,
-               m.material_id, m.name AS material_name, m.material_type,
+               m.material_id, archive.material_name_snapshot AS material_name, m.material_type,
                mv.material_version_id, mv.version_no, mv.created_at,
                f.size_bytes,
+               EXISTS(SELECT FROM access_request ar WHERE ar.material_version_id=mv.material_version_id
+                      AND ar.requester_account_id=%s AND ar.status='PENDING') AS pending,
                fn_access_mode(%s, mv.material_version_id) AS mode
           FROM material m
           JOIN paper p ON p.paper_id = m.paper_id
           JOIN institute i ON i.institute_id = p.institute_id
-          JOIN material_version mv ON mv.material_version_id = (
-                SELECT x.material_version_id FROM material_version x
-                 WHERE x.material_id = m.material_id
-                 ORDER BY x.version_no DESC LIMIT 1)
+          JOIN material_version mv ON mv.material_id=m.material_id
+          JOIN LATERAL (
+              SELECT b.title_snapshot, b.visibility_snapshot, bm.material_name_snapshot
+                FROM batch_material bm JOIN submission_batch b USING(batch_id)
+               WHERE bm.material_version_id=mv.material_version_id AND b.status='ARCHIVED'
+               ORDER BY b.round_no DESC LIMIT 1
+          ) archive ON true
           JOIN file_object f ON f.file_id = mv.file_id
-         WHERE EXISTS (SELECT 1 FROM submission_batch b
-                        WHERE b.paper_id = p.paper_id AND b.status = 'ARCHIVED')
+         WHERE true
         """
     ]
-    params = [g.user["account_id"]]
+    params = [g.user["account_id"]] * 2
     if q:
-        sql.append(" AND (p.title ILIKE %s OR m.name ILIKE %s)")
+        sql.append(" AND (archive.title_snapshot ILIKE %s OR archive.material_name_snapshot ILIKE %s)")
         params += [f"%{q}%", f"%{q}%"]
     if material_type:
         sql.append(" AND m.material_type = %s")
@@ -99,10 +90,11 @@ def cancel(request_id):
     )
     if not row:
         abort(404)
-    if row["status"] != "PENDING":
+    if not execute("""UPDATE access_request SET status='CANCELLED'
+                      WHERE request_id=%s AND requester_account_id=%s AND status='PENDING'""",
+                   (request_id, g.user["account_id"])):
         flash("只有待审批的申请可以撤回", "warning")
     else:
-        execute("UPDATE access_request SET status = 'CANCELLED' WHERE request_id = %s", (request_id,))
         flash("申请已撤回", "success")
     return redirect(url_for("access.my_access"))
 

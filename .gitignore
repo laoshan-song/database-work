@@ -7,5 +7,7 @@ venv/
 uploads/*
 !uploads/.gitkeep
 *.log
+!db/demo/*/*.log
 .DS_Store
 instance/
+public/

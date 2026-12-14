@@ -1,53 +1,40 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}批次对比{% endblock %}
-{% block page_title %}批次差异对比{% endblock %}
-{% block page_sub %}{{ left.title_snapshot }}{% endblock %}
-
+{% block title %}修订记录 · {{ right.title_snapshot }}{% endblock %}
+{% block page_title %}修订记录{% endblock %}
+{% block page_sub %}<a href="/papers/{{ right.paper_id }}">{{ right.title_snapshot }}</a>{% endblock %}
 {% block content %}
-<div class="row g-3 mb-3">
-  <div class="col-6">
-    <div class="card">
-      <div class="card-body">
-        <div class="small text-muted">对照批次</div>
-        <div class="fw-semibold">第 {{ left.round_no }} 轮 {{ m.batch_badge(left.status) }}</div>
-        <div class="small text-muted mt-1">发起 {{ left.created_at|dt }} · 作者 {{ left.author_count }}</div>
-        <a class="btn btn-sm btn-outline-secondary mt-2" href="{{ url_for('batches.batch_detail', batch_id=left.batch_id) }}">查看该批次</a>
-      </div>
+<div class="review-grid">
+  {% for b in (left,right) %}
+  <article class="revision {{ 'accepted' if b.status=='ARCHIVED' }}">
+    <h2 class="group-title"><a href="/batches/{{ b.batch_id }}">第 {{ b.round_no }} 轮</a> {{ m.batch_badge(b.status) }}</h2>
+    {% if b.review %}<p>{{ b.review.comment or '未填写意见' }}</p>{% endif %}
+    <div class="byline">{{ '审核人 ' ~ b.review.name ~ ' · ' if b.review }}{{ b.author_count }} 位作者
+      {% if b.version %} · <a href="/manuscripts/{{ b.paper_version_id }}/download">论文稿 V{{ b.version.version_no }}</a>{% endif %}
+    </div>
+    {% for r in b.results %}
+      <div class="run-note"><strong>{{ r.label }}</strong> · {{ r.metrics or '未登记指标' }}
+      <div class="byline">{{ r.env }}</div></div>
+      <a class="btn btn-sm {{ 'btn-primary' if b.batch_id==right.batch_id else 'btn-outline-secondary' }}" href="/trace/{{ r.result_id }}">追溯{{ r.figure or '实验结果' }} · {{ r.label }} →</a>
+    {% endfor %}
+  </article>
+  {% endfor %}
+</div>
+<h2 class="group-title">材料变更 <small>{{ changes|length }} 项变更，{{ unchanged }} 项沿用原版本</small></h2>
+<div class="stream">
+{% for name,old,new in changes %}
+  <div class="entry">
+    <div><h3>{{ name }}</h3><div class="byline">{{ new.change_note or '新增版本' if new else '本轮移除' }}</div></div>
+    <div>
+      {% if old %}<a href="/materials/{{ old.material_version_id }}">V{{ old.version_no_snapshot }}</a>{% else %}新增{% endif %}
+      <span class="mx-2 text-secondary">→</span>
+      {% if new %}<a href="/materials/{{ new.material_version_id }}">V{{ new.version_no_snapshot }}</a>{% else %}移除{% endif %}
     </div>
   </div>
-  <div class="col-6">
-    <div class="card">
-      <div class="card-body">
-        <div class="small text-muted">当前批次</div>
-        <div class="fw-semibold">第 {{ right.round_no }} 轮 {{ m.batch_badge(right.status) }}</div>
-        <div class="small text-muted mt-1">发起 {{ right.created_at|dt }} · 作者 {{ right.author_count }}</div>
-        <a class="btn btn-sm btn-outline-secondary mt-2" href="{{ url_for('batches.batch_detail', batch_id=right.batch_id) }}">查看该批次</a>
-      </div>
-    </div>
-  </div>
+{% endfor %}
 </div>
-
-<div class="card">
-  <div class="card-header"><span><i class="bi bi-arrow-left-right me-1"></i>差异（{{ diff|length }}）</span></div>
-  <div class="table-responsive">
-    <table class="table table-hover align-middle">
-      <thead><tr><th>类别</th><th>对象</th><th>变化</th></tr></thead>
-      <tbody>
-        {% for category, name, change in diff %}
-        <tr>
-          <td><span class="badge text-bg-{{ 'primary' if category == '作者' else 'info' }}">{{ category }}</span></td>
-          <td>{{ name }}</td>
-          <td>{{ change }}</td>
-        </tr>
-        {% else %}
-        <tr><td colspan="3">{{ m.empty('两个批次的作者与材料清单一致') }}</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
-  <div class="card-body border-top small text-muted">
-    对比以批次快照为准，因此即使论文当前作者名单或材料版本已变化，也不影响历史轮次的差异判定。
-  </div>
-</div>
+<p class="byline">{{ '作者名单或顺序已变更，请核对各轮署名。' if authors_changed else '两轮作者名单和顺序一致。' }}
+  <a href="/batches/{{ left.batch_id }}#b-authors">第 {{ left.round_no }} 轮确认记录</a> ·
+  <a href="/batches/{{ right.batch_id }}#b-authors">第 {{ right.round_no }} 轮确认记录</a>
+</p>
 {% endblock %}

@@ -16,43 +16,49 @@
 
 <div class="card">
   <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table stack-table table-hover align-middle">
       <thead>
         <tr><th>申请人</th><th>论文 / 材料</th><th>理由</th><th>申请时间</th><th>状态</th><th>审批信息</th><th style="min-width:320px;">操作</th></tr>
       </thead>
       <tbody>
         {% for r in rows %}
-        <tr>
-          <td>
+        <tr id="request-{{ r.request_id }}">
+          <td data-heading="申请人">
             {{ r.requester }}
             <div class="small text-muted"><code>{{ r.username }}</code></div>
           </td>
-          <td style="max-width:280px;">
+          <td data-heading="论文 / 材料" style="max-width:280px;">
             <a class="text-decoration-none" href="{{ url_for('papers.material_detail', material_version_id=r.material_version_id) }}">
               {{ r.material_name }} V{{ r.version_no }}
             </a>
             <div class="small text-muted">{{ r.title }}</div>
             <div class="small text-muted">{{ MATERIAL_TYPES.get(r.material_type, r.material_type) }} · {{ r.size_bytes|size }} · {{ VISIBILITY.get(r.visibility_level, r.visibility_level) }}</div>
           </td>
-          <td class="small" style="max-width:240px;">{{ r.reason }}</td>
-          <td class="small text-muted">{{ r.created_at|dt }}</td>
-          <td>
+          <td data-heading="理由" class="small" style="max-width:240px;">{{ r.reason }}</td>
+          <td data-heading="申请时间" class="small text-muted">{{ r.created_at|dt }}</td>
+          <td data-heading="状态">
             <span class="badge text-bg-{{ 'warning' if r.status == 'PENDING' else ('success' if r.status == 'APPROVED' else ('secondary' if r.status == 'CANCELLED' else 'danger')) }}">
               {{ {'PENDING':'待审批','APPROVED':'已批准','REJECTED':'已拒绝','CANCELLED':'已撤回'}.get(r.status, r.status) }}
             </span>
           </td>
-          <td class="small">
+          <td data-heading="审批信息" class="small">
             {% if r.decided_at %}
-              {{ r.decided_at|dt }}
+              {{ r.reviewer }} · {{ r.decided_at|dt }}
               <div class="text-muted">{{ r.decision_comment or '—' }}</div>
             {% else %}—{% endif %}
             {% if r.grant_id %}
               <div class="mt-1">授权至 {{ r.valid_to|dt }}</div>
-              <div class="text-muted">上限 {{ r.max_downloads if r.max_downloads else '不限' }} 次</div>
+              <div class="text-muted">已下载 {{ r.download_count }} 次 · 上限 {{ r.max_downloads if r.max_downloads else '不限' }} 次</div>
             {% endif %}
           </td>
-          <td>
-            {% if r.status == 'PENDING' %}
+          <td data-heading="操作">
+            {% if r.revoked_at %}已撤销
+            {% elif r.grant_id and r.institute_id in g.user.admin_institutes %}
+            <form method="post" action="{{ url_for('access.revoke_grant',grant_id=r.grant_id) }}">
+              <input class="form-control form-control-sm mb-1" name="reason" placeholder="撤销原因" required>
+              <button class="btn btn-sm btn-outline-danger">撤销授权</button>
+            </form>
+            {% elif r.status == 'PENDING' and r.institute_id in g.user.admin_institutes %}
             <form method="post" action="{{ url_for('admin.decide_access', request_id=r.request_id) }}" class="row g-1 align-items-center">
               <div class="col-3">
                 <input class="form-control form-control-sm" type="number" name="days" value="7" min="1" title="有效天数">
@@ -74,7 +80,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="7">{{ m.empty('没有符合条件的申请') }}</td></tr>
+        <tr><td data-heading="申请人" colspan="7">{{ m.empty('没有符合条件的申请') }}</td></tr>
         {% endfor %}
       </tbody>
     </table>

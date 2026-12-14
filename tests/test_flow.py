@@ -190,10 +190,10 @@ def test_archived_paper_appears_in_shared_browse(client, login, db):
     ).fetchone()["material_version_id"]
 
     login("sunhao")
-    resp = client.get("/access/browse?q=演示论文")
+    resp = client.get("/access/browse?q=机器学习基线")
     assert resp.status_code == 200
     body = page(resp)
-    assert "演示论文：可重复实验与版本引用" in body
+    assert "机器学习基线实验的可重复性研究" in body
     assert "需申请" in body
 
     resp = client.get(f"/materials/{mv}/download")

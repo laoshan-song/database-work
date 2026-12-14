@@ -1,0 +1,2 @@
+db/demo/** -text
+*.pdf binary

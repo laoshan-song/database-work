@@ -249,9 +249,8 @@ def test_snapshot_is_taken_from_real_material_version(db, draft_batch):
 # ---------------------------------------------------------------------------
 # 访问申请 / 授权
 # ---------------------------------------------------------------------------
-def test_apply_access_rejects_duplicate_pending(db, make_paper):
-    paper_id = make_paper(institute_id=2, owner=8, authors=(8,))
-    mv = material_version_of(db, paper_id)
+def test_apply_access_rejects_duplicate_pending(db):
+    mv = material_version_of(db, 1, "CODE")
     acc = account_id(db, "sunhao")
 
     first = db.execute(

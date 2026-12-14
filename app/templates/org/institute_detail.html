@@ -5,6 +5,7 @@
 {% block page_sub %}{{ inst.code }} · {{ inst.contact_email or '未填写联系邮箱' }}{% endblock %}
 
 {% block content %}
+{% if can_admin %}{% include 'org/_profile.html' %}{% endif %}
 <div class="row g-3">
   <div class="col-12 col-xl-8">
     <div class="card">

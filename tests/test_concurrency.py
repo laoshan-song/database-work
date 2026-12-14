@@ -128,3 +128,28 @@ def test_download_limit_not_exceeded_under_concurrency(conninfo, make_paper):
         ).fetchone()["n"]
     assert grant["download_count"] == 3
     assert logs == 3
+
+def test_submit_racing_author_withdrawal_keeps_consistent_state(conninfo, db, ready_batch):
+    _, batch_id = ready_batch()
+    calls = iter((
+        ("submit", "SELECT * FROM sp_submit_batch(%s, 2)"),
+        ("withdraw", "SELECT * FROM sp_record_confirmation(%s, 3, 'WITHDRAW', NULL)"),
+    ))
+
+    def call(conn):
+        action, statement = next(calls)
+        return action, conn.execute(statement, (batch_id,)).fetchone()["ok"]
+
+    result = dict(run_parallel(conninfo, call, 2))
+    assert result["submit"] != result["withdraw"]
+    row = db.execute(
+        """SELECT b.status, c.action
+             FROM submission_batch b
+             JOIN confirmation c ON c.batch_id = b.batch_id
+            WHERE b.batch_id = %s AND c.person_id = 3 AND c.is_current""",
+        (batch_id,),
+    ).fetchone()
+    if result["submit"]:
+        assert row == {"status": "PENDING_ADMIN", "action": "CONFIRM"}
+    else:
+        assert row == {"status": "PENDING_AUTHORS", "action": "WITHDRAW"}

@@ -163,6 +163,22 @@ def make_paper(db):
                 """,
                 (material_id, file_id, owner),
             )
+        db.execute("""
+            WITH t AS (
+              INSERT INTO experiment_task(paper_id,title,created_by) VALUES (%s,'基线复现',%s) RETURNING task_id
+            ), versions AS (
+              SELECT jsonb_object_agg(m.material_type,mv.material_version_id) AS v
+              FROM material m JOIN material_version mv USING(material_id) WHERE m.paper_id=%s
+            ), run AS (
+              INSERT INTO experiment_run(task_id,run_label,code_version_id,data_version_id,config_version_id,
+                  log_version_id,parameters,hardware_env,software_env,started_at,ended_at,status,created_by)
+              SELECT task_id,'R1',(v->>'CODE')::bigint,(v->>'RAW_DATA')::bigint,(v->>'CONFIG')::bigint,
+                  (v->>'LOG')::bigint,'{"seed":42}','CPU','Python 3.12',now(),now(),'SUCCESS',%s FROM t,versions
+              RETURNING run_id
+            )
+            INSERT INTO experiment_result(run_id,result_version_id)
+            SELECT run_id,(v->>'RESULT')::bigint FROM run,versions
+        """, (paper_id,owner,paper_id,owner))
         return paper_id
 
     return _make

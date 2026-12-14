@@ -20,18 +20,26 @@ def dashboard():
     clause = "" if scope is None else " AND b.institute_id = ANY(%s)"
     params = [] if scope is None else [scope]
 
+    status = request.args.get("status", "")
+    state_filter = " AND b.status=%s" if status else ""
     batches = query(
         f"""
-        SELECT b.*, p.title, i.name AS institute_name,
+        SELECT b.*, b.title_snapshot AS title, i.name AS institute_name,
+               (SELECT string_agg(d.person_name, '、' ORDER BY d.author_order)
+                  FROM v_confirmation_detail d WHERE d.batch_id=b.batch_id
+                   AND d.current_state IN ('PENDING','WITHDRAW')) AS waiting,
+               (SELECT string_agg(d.person_name, '、' ORDER BY d.author_order)
+                  FROM v_confirmation_detail d WHERE d.batch_id=b.batch_id
+                   AND d.current_state='DISPUTE') AS disputes,
                (SELECT count(*) FROM confirmation c
                  WHERE c.batch_id = b.batch_id AND c.is_current AND c.action = 'CONFIRM') AS confirmed
           FROM submission_batch b
           JOIN paper p ON p.paper_id = b.paper_id
           JOIN institute i ON i.institute_id = b.institute_id
-         WHERE b.status IN ('PENDING_ADMIN','UNDER_REVIEW') {clause}
-         ORDER BY b.submitted_at
+         WHERE true {clause} {state_filter}
+         ORDER BY (b.status IN ('PENDING_ADMIN','UNDER_REVIEW')) DESC, b.batch_id DESC
         """,
-        params,
+        params + ([status] if status else []),
     )
     pending_access = query(
         f"""
@@ -60,7 +68,7 @@ def dashboard():
         """,
         params,
     )
-    return render_template("admin/dashboard.html", batches=batches,
+    return render_template("admin/dashboard.html", batches=batches, status=status,
                            pending_access=pending_access, stats=stats)
 
 
@@ -68,7 +76,7 @@ def dashboard():
 @admin_required
 def access_requests():
     scope = _scope()
-    status = request.args.get("status") or "PENDING"
+    status = request.args.get("status", "PENDING")
     clause = "" if scope is None else " AND p.institute_id = ANY(%s)"
     params = [] if scope is None else [scope]
     if status:
@@ -79,7 +87,7 @@ def access_requests():
         SELECT ar.*, per.name AS requester, a.username,
                m.name AS material_name, m.material_type, mv.version_no,
                f.size_bytes, p.title, p.paper_id, p.institute_id, p.visibility_level,
-               g.grant_id, g.valid_to, g.max_downloads
+               g.grant_id, g.valid_to, g.max_downloads, g.revoked_at, g.download_count, reviewer.name AS reviewer
           FROM access_request ar
           JOIN account a ON a.account_id = ar.requester_account_id
           JOIN person per ON per.person_id = a.person_id
@@ -87,6 +95,7 @@ def access_requests():
           JOIN material m ON m.material_id = mv.material_id
           JOIN file_object f ON f.file_id = mv.file_id
           JOIN paper p ON p.paper_id = m.paper_id
+          LEFT JOIN person reviewer ON reviewer.person_id=ar.decided_by
           LEFT JOIN access_grant g ON g.request_id = ar.request_id
          WHERE 1 = 1 {clause}
          ORDER BY ar.created_at DESC

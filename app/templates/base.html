@@ -10,67 +10,37 @@
 </head>
 <body>
 {% set ep = request.endpoint or '' %}
-<div class="app-shell">
-  <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-title"><i class="bi bi-database-fill-check me-1"></i>汇交管理平台</div>
-      <div class="brand-sub">SRDP · 科研数据溯源</div>
-    </div>
-
-    <nav>
-      <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if ep == 'main.dashboard' }}">
-        <i class="bi bi-speedometer2"></i><span>工作台</span>
-      </a>
-
-      <div class="nav-section">汇交业务</div>
-      <a href="{{ url_for('papers.list_papers') }}" class="{{ 'active' if ep.startswith('papers.') and ep != 'papers.material_detail' }}">
-        <i class="bi bi-journal-text"></i><span>论文与材料</span>
-      </a>
-      <a href="{{ url_for('experiments.trace') }}" class="{{ 'active' if ep in ('experiments.trace', 'experiments.trace_detail') }}">
-        <i class="bi bi-diagram-3"></i><span>实验追溯</span>
-      </a>
-      <a href="{{ url_for('access.browse') }}" class="{{ 'active' if ep == 'access.browse' }}">
-        <i class="bi bi-share"></i><span>共享材料</span>
-      </a>
-      <a href="{{ url_for('access.my_access') }}" class="{{ 'active' if ep == 'access.my_access' }}">
-        <i class="bi bi-key"></i><span>我的申请与授权</span>
-      </a>
-
-      <div class="nav-section">组织</div>
-      <a href="{{ url_for('org.institutes') }}" class="{{ 'active' if ep.startswith('org.') }}">
-        <i class="bi bi-building"></i><span>研究所与人员</span>
-      </a>
-
-      {% if g.user and (g.user.is_system_admin or g.user.admin_institutes) %}
-      <div class="nav-section">管理</div>
-      <a href="{{ url_for('admin.dashboard') }}" class="{{ 'active' if ep == 'admin.dashboard' }}">
-        <i class="bi bi-clipboard-check"></i><span>审核工作台</span>
-      </a>
-      <a href="{{ url_for('admin.access_requests') }}" class="{{ 'active' if ep == 'admin.access_requests' }}">
-        <i class="bi bi-shield-check"></i><span>访问审批</span>
-      </a>
-      <a href="{{ url_for('admin.audit') }}" class="{{ 'active' if ep == 'admin.audit' }}">
-        <i class="bi bi-clock-history"></i><span>审计日志</span>
-      </a>
-      <a href="{{ url_for('admin.mail_outbox') }}" class="{{ 'active' if ep == 'admin.mail_outbox' }}">
-        <i class="bi bi-envelope-paper"></i><span>邮件发件箱</span>
-      </a>
+<header class="mast">
+  <div class="wrap mast-row">
+    <a class="wordmark" href="/"><i class="bi bi-journals"></i> 科研汇交</a>
+    <nav class="primary-nav" aria-label="主导航">
+      {% for link,name,active in [
+        ('/', '工作台', ep=='main.dashboard'),
+        ('/papers', '我的论文', ep.startswith(('papers.','batches.'))),
+        ('/trace', '实验追溯', ep.startswith('experiments.')),
+        ('/access/browse', '共享材料', ep.startswith('access.'))] %}
+        <a href="{{ link }}" {% if active %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+      {% if g.user and (g.user.admin_institutes or g.user.is_system_admin) %}
+      <a href="/admin" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>管理</a>
       {% endif %}
     </nav>
-
-    {% if g.user %}
-    <div class="sidebar-footer">
-      <div class="who">{{ g.user.name }}</div>
-      <div>{{ g.user.email }}</div>
-      {% if g.user.is_system_admin %}<div class="mt-1"><span class="badge text-bg-primary">平台运维</span></div>{% endif %}
-      <form method="post" action="{{ url_for('auth.logout') }}">
-        <button class="btn-logout" type="submit"><i class="bi bi-box-arrow-right me-1"></i>退出登录</button>
-      </form>
-    </div>
-    {% endif %}
-  </aside>
-
-  <main class="main">
+    {% if g.user %}<div class="dropdown profile">
+      <button class="dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="bi bi-person-circle"></i> {{ g.user.name }}
+      </button>
+      <div class="dropdown-menu dropdown-menu-end">
+        <div class="dropdown-header">{{ g.user.email }}</div>
+        <a class="dropdown-item" href="/institutes">研究所与人员</a>
+        <a class="dropdown-item" href="/access">我的申请与授权</a>
+        <hr class="dropdown-divider">
+        <form method="post" action="/logout"><button class="dropdown-item">退出登录</button></form>
+      </div>
+    </div>{% endif %}
+  </div>
+</header>
+<div class="wrap">
+  <main class="main" id="main-content">
     <div class="topbar">
       <div>
         <h1 class="page-title">{% block page_title %}工作台{% endblock %}</h1>
@@ -78,7 +48,7 @@
       </div>
       <div class="topbar-meta">
         {% block topbar_meta %}
-        {{ g.user.name if g.user }} · {{ g.user.email if g.user }}
+
         {% endblock %}
       </div>
     </div>
@@ -96,10 +66,37 @@
       {% endif %}
     {% endwith %}
 
+    {% if ep.startswith('admin.') %}
+    <nav class="subnav">
+      {% for path,label in [('/admin','汇交进度'),('/admin/access','访问审批'),('/institutes','人员管理'),('/admin/audit','审计日志'),('/admin/mail','邮件记录')] %}
+      <a href="{{ path }}" class="{{ 'selected' if request.path==path }}">{{ label }}</a>
+      {% endfor %}
+    </nav>
+    {% elif ep.startswith('access.') %}
+    <nav class="subnav">
+      <a href="/access/browse" class="{{ 'selected' if ep=='access.browse' }}">材料目录</a>
+      <a href="/access" class="{{ 'selected' if ep=='access.my_access' }}">我的申请与授权</a>
+    </nav>
+    {% endif %}
     {% block content %}{% endblock %}
   </main>
 </div>
 <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+<script>
+function showSection() {
+  const tab = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]'))
+    .find(button => button.dataset.bsTarget === location.hash);
+  if (tab) {
+    bootstrap.Tab.getOrCreateInstance(tab).show();
+    tab.closest('ul').scrollIntoView({block: 'nearest'});
+  }
+}
+window.addEventListener('hashchange', showSection);
+document.addEventListener('shown.bs.tab', event => {
+  if (event.target.dataset.bsTarget) history.replaceState(null, '', event.target.dataset.bsTarget);
+});
+showSection();
+</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

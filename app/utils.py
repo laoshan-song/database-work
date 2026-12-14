@@ -27,14 +27,18 @@ def save_upload(file_storage) -> dict:
 
     digest = hashlib.sha256()
     size = 0
-    with dest.open("wb") as out:
-        while True:
-            chunk = file_storage.stream.read(1024 * 1024)
-            if not chunk:
-                break
-            digest.update(chunk)
-            size += len(chunk)
-            out.write(chunk)
+    try:
+        with dest.open("wb") as out:
+            while True:
+                chunk = file_storage.stream.read(1024 * 1024)
+                if not chunk:
+                    break
+                digest.update(chunk)
+                size += len(chunk)
+                out.write(chunk)
+    except BaseException:
+        remove_upload(dest)
+        raise
 
     return {
         "storage_key": rel,

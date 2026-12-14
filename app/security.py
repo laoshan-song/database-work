@@ -12,6 +12,8 @@ def init_app(app):
 
 def load_user():
     g.user = None
+    if request.endpoint in ("healthz", "static"):
+        return
     account_id = session.get("account_id")
     if not account_id:
         return
@@ -83,6 +85,7 @@ def paper_permissions(paper):
         "owner": False,
         "admin": False,
         "author": False,
+        "draft": False,
         "maintainer": False,
         "manage": False,     # 论文信息、作者名单
         "material": False,   # 上传材料
@@ -110,13 +113,13 @@ def paper_permissions(paper):
     )
     if maint:
         perms["maintainer"] = True
+        perms["draft"] = maint["scope"] == "ALL"
         perms["material"] = maint["scope"] in ("ALL", "MATERIAL")
         perms["experiment"] = maint["scope"] in ("ALL", "EXPERIMENT")
 
-    if perms["owner"] or perms["admin"]:
+    if perms["owner"]:
         perms["manage"] = perms["material"] = perms["experiment"] = True
-    if g.user["is_system_admin"]:
-        perms.update(owner=True, admin=True, manage=True, material=True, experiment=True)
+
     return perms
 
 

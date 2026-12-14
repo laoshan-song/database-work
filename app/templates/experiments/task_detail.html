@@ -28,24 +28,24 @@
     <span class="small text-muted fw-normal">运行引用的版本固定，不随材料更新变化</span>
   </div>
   <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table stack-table table-hover align-middle">
       <thead>
         <tr><th>运行</th><th>代码</th><th>数据</th><th>配置</th><th>日志</th><th>状态</th><th>时间</th><th>结果</th></tr>
       </thead>
       <tbody>
         {% for r in runs %}
         <tr>
-          <td class="fw-semibold">{{ r.run_label }}</td>
-          <td class="small">{{ r.code_name }} <span class="badge text-bg-secondary">V{{ r.code_version }}</span></td>
-          <td class="small">{{ r.data_name }} <span class="badge text-bg-secondary">V{{ r.data_version }}</span></td>
-          <td class="small">{% if r.config_name %}{{ r.config_name }} <span class="badge text-bg-secondary">V{{ r.config_version }}</span>{% else %}—{% endif %}</td>
-          <td class="small">{% if r.log_name %}{{ r.log_name }} <span class="badge text-bg-secondary">V{{ r.log_version }}</span>{% else %}—{% endif %}</td>
-          <td><span class="badge text-bg-{{ 'success' if r.status == 'SUCCESS' else ('danger' if r.status == 'FAILED' else 'secondary') }}">{{ r.status }}</span></td>
-          <td class="small text-muted">{{ r.started_at|dt }}<div>{{ r.ended_at|dt }}</div></td>
-          <td>{{ r.result_count }}</td>
+          <td data-heading="运行" class="fw-semibold">{{ r.run_label }}</td>
+          <td data-heading="代码" class="small">{{ r.code_name }} <span class="badge text-bg-secondary">V{{ r.code_version }}</span></td>
+          <td data-heading="数据" class="small">{{ r.data_name }} <span class="badge text-bg-secondary">V{{ r.data_version }}</span></td>
+          <td data-heading="配置" class="small">{% if r.config_name %}{{ r.config_name }} <span class="badge text-bg-secondary">V{{ r.config_version }}</span>{% else %}—{% endif %}</td>
+          <td data-heading="日志" class="small">{% if r.log_name %}{{ r.log_name }} <span class="badge text-bg-secondary">V{{ r.log_version }}</span>{% else %}—{% endif %}</td>
+          <td data-heading="状态"><span class="badge text-bg-{{ 'success' if r.status == 'SUCCESS' else ('danger' if r.status == 'FAILED' else 'secondary') }}">{{ r.status }}</span></td>
+          <td data-heading="时间" class="small text-muted">{{ r.started_at|dt }}<div>{{ r.ended_at|dt }}</div></td>
+          <td data-heading="结果">{{ r.result_count }}</td>
         </tr>
         {% else %}
-        <tr><td colspan="8">{{ m.empty('还没有登记运行') }}</td></tr>
+        <tr><td data-heading="运行" colspan="8">{{ m.empty('还没有登记运行') }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -135,23 +135,23 @@
     <div class="card">
       <div class="card-header"><span><i class="bi bi-bullseye me-1"></i>实验结果</span></div>
       <div class="table-responsive">
-        <table class="table table-hover align-middle">
+        <table class="table stack-table table-hover align-middle">
           <thead><tr><th>运行</th><th>结果材料</th><th>图表</th><th>指标摘要</th><th></th></tr></thead>
           <tbody>
             {% for r in results %}
             <tr>
-              <td>{{ r.run_label }}</td>
-              <td class="small">{{ r.result_name }} <span class="badge text-bg-secondary">V{{ r.version_no }}</span>
+              <td data-heading="运行">{{ r.run_label }}</td>
+              <td data-heading="结果材料" class="small">{{ r.result_name }} <span class="badge text-bg-secondary">V{{ r.version_no }}</span>
                 <div class="text-muted">{{ r.original_name }}</div>
               </td>
-              <td>{{ r.paper_figure_no or '—' }}</td>
-              <td class="small">{{ r.metric_summary or '—' }}</td>
-              <td class="text-end">
+              <td data-heading="图表">{{ r.paper_figure_no or '—' }}</td>
+              <td data-heading="指标摘要" class="small">{{ r.metric_summary or '—' }}</td>
+              <td data-heading="" class="text-end">
                 <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('experiments.trace_detail', result_id=r.result_id) }}">追溯</a>
               </td>
             </tr>
             {% else %}
-            <tr><td colspan="5">{{ m.empty('还没有登记结果') }}</td></tr>
+            <tr><td data-heading="运行" colspan="5">{{ m.empty('还没有登记结果') }}</td></tr>
             {% endfor %}
           </tbody>
         </table>

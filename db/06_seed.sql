@@ -14,8 +14,8 @@
 SET search_path TO srdp, public;
 SET client_min_messages = warning;
 
--- 生成一条文件元数据；文件内容约定为 'SRDP-DEMO:' || storage_key
--- scripts/init_db.py 会按同一约定写出真实文件，保证 SHA-256 一致
+-- 初始化脚本提供样本字节，单独执行 SQL 时仍允许生成占位数据。
+CREATE TEMP TABLE IF NOT EXISTS demo_payload(key text PRIMARY KEY, content bytea) ON COMMIT PRESERVE ROWS;
 CREATE OR REPLACE FUNCTION pg_temp.mock_file(
     p_key      text,
     p_name     text,
@@ -23,10 +23,9 @@ CREATE OR REPLACE FUNCTION pg_temp.mock_file(
     p_uploader bigint
 ) RETURNS bigint LANGUAGE sql AS $f$
     INSERT INTO file_object (storage_key, original_name, file_format, size_bytes, sha256, uploaded_by)
-    VALUES (p_key, p_name, p_fmt,
-            octet_length('SRDP-DEMO:' || p_key),
-            encode(sha256(convert_to('SRDP-DEMO:' || p_key, 'UTF8')), 'hex'),
-            p_uploader)
+    SELECT p_key,p_name,p_fmt,octet_length(data),encode(sha256(data),'hex'),p_uploader
+    FROM (SELECT COALESCE((SELECT content FROM pg_temp.demo_payload WHERE key=p_key),
+                          convert_to('SRDP-DEMO:' || p_key,'UTF8')) AS data) sample
     RETURNING file_id;
 $f$;
 
@@ -271,7 +270,7 @@ BEGIN
     v_mv_data  := pg_temp.mock_material(v_paper, 'RAW_DATA', '实验原始数据', '实验采集的原始数据集', 1, v_f_data,  v_p_owner, '初始版本');
     v_mv_dict  := pg_temp.mock_material(v_paper, 'DATA_DICT','数据字典',   '字段含义与取值说明',   1, v_f_dict,  v_p_owner, '初始版本');
     v_mv_conf  := pg_temp.mock_material(v_paper, 'CONFIG',   '实验配置',   '超参数与运行配置',     1, v_f_conf,  v_p_owner, '初始版本');
-    v_mv_log   := pg_temp.mock_material(v_paper, 'LOG',      '运行日志',   '第 1 次运行完整日志',  1, v_f_log,   v_p_owner, '初始版本');
+    v_mv_log   := pg_temp.mock_material(v_paper, 'LOG',      '运行日志',   '各次实验的运行日志',  1, v_f_log,   v_p_owner, '初始版本');
     v_mv_res1  := pg_temp.mock_material(v_paper, 'RESULT',   '结果指标',   '准确率与耗时指标',     1, v_f_res1,  v_p_owner, '初始版本');
     v_mv_fig   := pg_temp.mock_material(v_paper, 'FIGURE',   '图3 对比曲线','论文图 3 的数据来源',  1, v_f_fig,   v_p_owner, '初始版本');
     v_mv_notes1:= pg_temp.mock_material(v_paper, 'NOTES',    '运行环境说明','软硬件环境说明',       1, v_f_notes1,v_p_owner, '初始版本');
@@ -282,7 +281,7 @@ BEGIN
     INSERT INTO experiment_task (paper_id, title, purpose, scheme, metrics, created_by)
     VALUES (v_paper, '多版本材料一致性验证实验',
             '验证不同版本组合下结果的可重现性',
-            '固定随机种子，分别使用 v1 代码与 v1 数据运行 3 次，比较指标波动',
+            '固定代码和验证集，分别使用种子 42 和 2026 模拟两次运行，比较指标波动',
             '准确率、F1、单次运行耗时', v_p_owner)
     RETURNING task_id INTO v_task;
 
@@ -344,8 +343,12 @@ BEGIN
     v_mv_res2 := pg_temp.mock_version(
         (SELECT material_id FROM material WHERE paper_id = v_paper AND name = '结果指标'),
         2, v_f_res2, v_p_owner,
-        '补充 R2 运行指标与方差分析');
+        '补充 R2 准确率和 F1 指标');
 
+    v_mv_log := pg_temp.mock_version(
+        (SELECT material_id FROM material_version WHERE material_version_id=v_mv_log), 2,
+        pg_temp.mock_file('demo/p1/run_r2.log','run_r2.log','log',v_p_owner),
+        v_p_owner,'记录 R2 随机种子、运行时长及指标');
     INSERT INTO experiment_run (task_id, run_label, code_version_id, data_version_id,
                                 config_version_id, log_version_id, parameters,
                                 hardware_env, software_env, started_at, ended_at, status, created_by)
@@ -436,9 +439,9 @@ BEGIN
     INSERT INTO paper (institute_id, owner_person_id, title, abstract, keywords,
                        research_field, venue, submission_status, visibility_level)
     VALUES (v_inst1, v_p_owner,
-            '演示论文：可重复实验与版本引用',
-            '用于课堂现场演示完整汇交流程的论文。',
-            '演示;可重复性;版本引用', '数据管理', 'Demo Conference 2026', 'DRAFT', 'PROJECT')
+            '机器学习基线实验的可重复性研究',
+            '研究随机种子与运行环境对基线实验可重复性的影响。',
+            '基线实验;可重复性;版本引用', '数据管理', '数据科学研讨会', 'DRAFT', 'PROJECT')
     RETURNING paper_id INTO v_paper3;
 
     INSERT INTO paper_author (paper_id, person_id, author_order, is_corresponding, is_external, affiliation_text) VALUES

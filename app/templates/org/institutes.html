@@ -2,9 +2,10 @@
 {% import "macros.html" as m %}
 {% block title %}研究所与人员{% endblock %}
 {% block page_title %}研究所与人员{% endblock %}
-{% block page_sub %}多研究所管理 · 跨所任职有效期 · 账号与角色{% endblock %}
+{% block page_sub %}查看研究所名录、人员与论文汇交情况{% endblock %}
 
 {% block content %}
+{% if g.user.is_system_admin %}{% include 'org/_profile.html' %}{% endif %}
 <div class="row g-3">
   {% for i in institutes %}
   <div class="col-12 col-lg-6">
@@ -29,10 +30,12 @@
             <div class="stat-label">已归档批次</div>
           </div>
         </div>
-        <div class="mt-3 d-flex gap-2">
+        <div class="mt-3 d-flex flex-wrap gap-2">
           <a class="btn btn-sm btn-primary" href="{{ url_for('org.institute_detail', institute_id=i.institute_id) }}">查看详情</a>
           <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('papers.list_papers', institute_id=i.institute_id) }}">该所论文</a>
+          {% if g.user.is_system_admin or i.institute_id in g.user.admin_institutes %}
           <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('org.person_new', institute_id=i.institute_id) }}">新增人员</a>
+          {% endif %}
         </div>
         <div class="small text-muted mt-2">{{ i.contact_email or '' }}</div>
       </div>

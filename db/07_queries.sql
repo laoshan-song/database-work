@@ -1,6 +1,6 @@
 -- =============================================================================
 --  07_queries.sql  —— 课程要求的代表性查询
---  用法：psql -d srdp -v batch_id=2 -v paper_id=2 -v person_id=11 -f 07_queries.sql
+--  用法：psql -d srdp -v batch_id=2 -v paper_id=1 -v person_id=5 -f 07_queries.sql
 --        未传变量时使用默认值（下方 \if 判断）
 --  说明：应用层使用参数化 SQL 重写这些查询，本文件用于报告与验收演示。
 -- =============================================================================
@@ -13,11 +13,11 @@ SET search_path TO srdp, public;
 \endif
 \if :{?paper_id}
 \else
-  \set paper_id 2
+  \set paper_id 1
 \endif
 \if :{?person_id}
 \else
-  \set person_id 11
+  \set person_id 5
 \endif
 
 -- -----------------------------------------------------------------------------
@@ -25,7 +25,7 @@ SET search_path TO srdp, public;
 --    展示本批次作者顺序、当前状态、历史操作次数与最近意见
 -- -----------------------------------------------------------------------------
 SELECT ba.author_order                                   AS 顺序,
-       per.name                                          AS 作者,
+       ba.name_snapshot                                  AS 作者,
        CASE WHEN ba.is_external THEN '外部' ELSE '内部' END AS 单位类型,
        ba.affiliation_snapshot                           AS 单位,
        COALESCE(c.action, 'PENDING')                     AS 当前状态,
@@ -53,7 +53,7 @@ SELECT i.name                                             AS 研究所,
        count(*)                                           AS 作者总数,
        count(*) FILTER (WHERE c.action = 'CONFIRM')       AS 已确认,
        count(*) FILTER (WHERE COALESCE(c.action,'PENDING') <> 'CONFIRM') AS 未确认人数,
-       string_agg(per.name, '、' ORDER BY ba.author_order)
+       string_agg(ba.name_snapshot, '、' ORDER BY ba.author_order)
            FILTER (WHERE COALESCE(c.action,'PENDING') <> 'CONFIRM')      AS 未确认人员
 FROM institute i
 JOIN paper p              ON p.institute_id = i.institute_id
@@ -189,10 +189,10 @@ SELECT '作者' AS 类别,
        CASE WHEN x.person_id IS NULL THEN '新增'
             WHEN y.person_id IS NULL THEN '移除'
             ELSE '保留' END AS 变化
-FROM (SELECT ba.person_id, per.name FROM batch_author ba
+FROM (SELECT ba.person_id, ba.name_snapshot AS name FROM batch_author ba
        JOIN person per ON per.person_id = ba.person_id
       WHERE ba.batch_id = (SELECT bid FROM a)) x
-FULL JOIN (SELECT ba.person_id, per.name FROM batch_author ba
+FULL JOIN (SELECT ba.person_id, ba.name_snapshot AS name FROM batch_author ba
             JOIN person per ON per.person_id = ba.person_id
            WHERE ba.batch_id = (SELECT bid FROM b)) y USING (person_id)
 UNION ALL
@@ -205,6 +205,14 @@ SELECT '材料',
 FROM (SELECT * FROM batch_material WHERE batch_id = (SELECT bid FROM a)) x
 FULL JOIN (SELECT * FROM batch_material WHERE batch_id = (SELECT bid FROM b)) y
      USING (material_version_id)
+UNION ALL
+SELECT '实验运行', COALESCE(x.snapshot,y.snapshot)->>'run_label',
+       CASE WHEN x.run_id IS NULL THEN '新增'
+            WHEN y.run_id IS NULL THEN '移除'
+            WHEN x.snapshot IS DISTINCT FROM y.snapshot THEN '运行信息变化'
+            ELSE '保留' END
+  FROM (SELECT * FROM batch_experiment WHERE batch_id=(SELECT bid FROM a)) x
+  FULL JOIN (SELECT * FROM batch_experiment WHERE batch_id=(SELECT bid FROM b)) y USING(run_id)
 ORDER BY 1, 2;
 
 -- -----------------------------------------------------------------------------

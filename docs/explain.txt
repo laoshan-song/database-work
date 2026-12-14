@@ -1,0 +1,408 @@
+SET
+ papers | material_versions | batches | results | audit_logs
+--------+-------------------+---------+---------+------------
+   3003 |             24019 |    3003 |    9003 |     231250
+(1 row)
+
+           indexname            |     tablename
+--------------------------------+-------------------
+ ix_access_grant_active         | access_grant
+ ix_audit_object                | audit_log
+ ix_confirmation_current_batch  | confirmation
+ ix_confirmation_current_person | confirmation
+ ix_result_run                  | experiment_result
+ ix_run_task_started            | experiment_run
+ ix_material_version_latest     | material_version
+ ix_paper_institute_created     | paper
+(8 rows)
+
+                                                                  QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.28..5.27 rows=20 width=43) (actual time=0.020..0.026 rows=20 loops=1)
+   Buffers: shared hit=7
+   ->  Index Scan using ix_paper_institute_created on paper  (cost=0.28..375.25 rows=1502 width=43) (actual time=0.017..0.023 rows=20 loops=1)
+         Index Cond: (institute_id = 1)
+         Buffers: shared hit=7
+ Planning:
+   Buffers: shared hit=48
+ Planning Time: 0.112 ms
+ Execution Time: 0.037 ms
+(9 rows)
+
+SET
+SET
+                                                     QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=166.51..166.56 rows=20 width=43) (actual time=0.539..0.541 rows=20 loops=1)
+   Buffers: shared hit=92
+   ->  Sort  (cost=166.51..170.26 rows=1502 width=43) (actual time=0.538..0.539 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: top-N heapsort  Memory: 26kB
+         Buffers: shared hit=92
+         ->  Seq Scan on paper  (cost=0.00..126.54 rows=1502 width=43) (actual time=0.008..0.381 rows=1502 loops=1)
+               Filter: (institute_id = 1)
+               Rows Removed by Filter: 1501
+               Buffers: shared hit=89
+ Planning:
+   Buffers: shared hit=1
+ Planning Time: 0.056 ms
+ Execution Time: 0.549 ms
+(14 rows)
+
+RESET
+RESET
+                                                                            QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=13.45..237.55 rows=18 width=75) (actual time=0.292..0.292 rows=0 loops=1)
+   Join Filter: (cur.batch_id = ba.batch_id)
+   Rows Removed by Join Filter: 506
+   Filter: ((COALESCE(cur.action, 'PENDING'::character varying))::text <> 'CONFIRM'::text)
+   Rows Removed by Filter: 23
+   Buffers: shared hit=193
+   InitPlan 1
+     ->  Index Scan using person_employee_no_key on person  (cost=0.27..8.29 rows=1 width=8) (actual time=0.021..0.022 rows=1 loops=1)
+           Index Cond: ((employee_no)::text = 'B00001'::text)
+           Buffers: shared hit=3
+   ->  Nested Loop  (cost=0.85..207.17 rows=18 width=59) (actual time=0.043..0.165 rows=23 loops=1)
+         Buffers: shared hit=168
+         ->  Nested Loop  (cost=0.57..197.82 rows=18 width=48) (actual time=0.039..0.129 rows=23 loops=1)
+               Buffers: shared hit=99
+               ->  Index Only Scan using ix_batch_author_person on batch_author ba  (cost=0.29..4.81 rows=30 width=16) (actual time=0.032..0.034 rows=31 loops=1)
+                     Index Cond: (person_id = (InitPlan 1).col1)
+                     Heap Fetches: 0
+                     Buffers: shared hit=6
+               ->  Index Scan using submission_batch_pkey on submission_batch b  (cost=0.28..6.43 rows=1 width=32) (actual time=0.003..0.003 rows=1 loops=31)
+                     Index Cond: (batch_id = ba.batch_id)
+                     Filter: ((status)::text = ANY ('{PENDING_AUTHORS,READY_TO_SUBMIT}'::text[]))
+                     Rows Removed by Filter: 0
+                     Buffers: shared hit=93
+         ->  Index Scan using paper_pkey on paper p  (cost=0.28..0.52 rows=1 width=27) (actual time=0.001..0.001 rows=1 loops=23)
+               Index Cond: (paper_id = b.paper_id)
+               Buffers: shared hit=69
+   ->  Materialize  (cost=4.32..20.53 rows=5 width=24) (actual time=0.001..0.004 rows=23 loops=23)
+         Buffers: shared hit=25
+         ->  Bitmap Heap Scan on confirmation cur  (cost=4.32..20.51 rows=5 width=24) (actual time=0.026..0.066 rows=23 loops=1)
+               Recheck Cond: ((person_id = (InitPlan 1).col1) AND is_current)
+               Heap Blocks: exact=23
+               Buffers: shared hit=25
+               ->  Bitmap Index Scan on ix_confirmation_current_person  (cost=0.00..4.31 rows=5 width=0) (actual time=0.015..0.015 rows=23 loops=1)
+                     Index Cond: (person_id = (InitPlan 1).col1)
+                     Buffers: shared hit=2
+ Planning:
+   Buffers: shared hit=435
+ Planning Time: 1.408 ms
+ Execution Time: 0.344 ms
+(39 rows)
+
+SET
+SET
+                                                                 QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop Left Join  (cost=617.14..914.30 rows=18 width=75) (actual time=2.366..2.368 rows=0 loops=1)
+   Join Filter: (cur.batch_id = ba.batch_id)
+   Rows Removed by Join Filter: 506
+   Filter: ((COALESCE(cur.action, 'PENDING'::character varying))::text <> 'CONFIRM'::text)
+   Rows Removed by Filter: 23
+   Buffers: shared hit=583
+   InitPlan 1
+     ->  Seq Scan on person  (cost=0.00..12.11 rows=1 width=8) (actual time=0.007..0.043 rows=1 loops=1)
+           Filter: ((employee_no)::text = 'B00001'::text)
+           Rows Removed by Filter: 408
+           Buffers: shared hit=7
+   ->  Hash Join  (cost=605.03..735.50 rows=18 width=59) (actual time=1.546..1.852 rows=23 loops=1)
+         Hash Cond: (p.paper_id = b.paper_id)
+         Buffers: shared hit=508
+         ->  Seq Scan on paper p  (cost=0.00..119.03 rows=3003 width=27) (actual time=0.007..0.170 rows=3003 loops=1)
+               Buffers: shared hit=89
+         ->  Hash  (cost=604.80..604.80 rows=18 width=48) (actual time=1.530..1.531 rows=23 loops=1)
+               Buckets: 1024  Batches: 1  Memory Usage: 10kB
+               Buffers: shared hit=419
+               ->  Hash Join  (cost=287.52..604.80 rows=18 width=48) (actual time=1.019..1.524 rows=23 loops=1)
+                     Hash Cond: (b.batch_id = ba.batch_id)
+                     Buffers: shared hit=419
+                     ->  Seq Scan on submission_batch b  (cost=0.00..312.54 rows=1801 width=32) (actual time=0.272..0.707 rows=1800 loops=1)
+                           Filter: ((status)::text = ANY ('{PENDING_AUTHORS,READY_TO_SUBMIT}'::text[]))
+                           Rows Removed by Filter: 1203
+                           Buffers: shared hit=275
+                     ->  Hash  (cost=287.15..287.15 rows=30 width=16) (actual time=0.726..0.726 rows=31 loops=1)
+                           Buckets: 1024  Batches: 1  Memory Usage: 10kB
+                           Buffers: shared hit=144
+                           ->  Seq Scan on batch_author ba  (cost=0.00..287.15 rows=30 width=16) (actual time=0.070..0.719 rows=31 loops=1)
+                                 Filter: (person_id = (InitPlan 1).col1)
+                                 Rows Removed by Filter: 11981
+                                 Buffers: shared hit=144
+   ->  Materialize  (cost=0.00..165.13 rows=5 width=24) (actual time=0.001..0.021 rows=23 loops=23)
+         Buffers: shared hit=75
+         ->  Seq Scan on confirmation cur  (cost=0.00..165.10 rows=5 width=24) (actual time=0.014..0.461 rows=23 loops=1)
+               Filter: (is_current AND (person_id = (InitPlan 1).col1))
+               Rows Removed by Filter: 7185
+               Buffers: shared hit=75
+ Planning:
+   Buffers: shared hit=31
+ Planning Time: 0.456 ms
+ Execution Time: 2.393 ms
+(43 rows)
+
+RESET
+RESET
+                                                             QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=20.16..20.17 rows=4 width=30) (actual time=0.073..0.076 rows=20 loops=1)
+   Buffers: shared hit=43
+   ->  Sort  (cost=20.16..20.17 rows=4 width=30) (actual time=0.073..0.074 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=43
+         ->  Bitmap Heap Scan on audit_log  (cost=4.46..20.12 rows=4 width=30) (actual time=0.033..0.064 rows=40 loops=1)
+               Recheck Cond: (((object_type)::text = 'submission_batch'::text) AND ((object_id)::text = '45'::text))
+               Heap Blocks: exact=40
+               Buffers: shared hit=43
+               ->  Bitmap Index Scan on ix_audit_object  (cost=0.00..4.46 rows=4 width=0) (actual time=0.025..0.025 rows=40 loops=1)
+                     Index Cond: (((object_type)::text = 'submission_batch'::text) AND ((object_id)::text = '45'::text))
+                     Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=11
+ Planning Time: 0.105 ms
+ Execution Time: 0.086 ms
+(17 rows)
+
+SET
+SET
+                                                            QUERY PLAN
+-----------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=6022.75..6022.76 rows=4 width=30) (actual time=148.778..152.042 rows=20 loops=1)
+   Buffers: shared hit=3577
+   ->  Sort  (cost=6022.75..6022.76 rows=4 width=30) (actual time=148.777..152.039 rows=20 loops=1)
+         Sort Key: created_at DESC
+         Sort Method: quicksort  Memory: 27kB
+         Buffers: shared hit=3577
+         ->  Gather  (cost=1000.00..6022.71 rows=4 width=30) (actual time=3.162..152.000 rows=40 loops=1)
+               Workers Planned: 2
+               Workers Launched: 2
+               Buffers: shared hit=3577
+               ->  Parallel Seq Scan on audit_log  (cost=0.00..5022.31 rows=2 width=30) (actual time=0.981..5.518 rows=13 loops=3)
+                     Filter: (((object_type)::text = 'submission_batch'::text) AND ((object_id)::text = '45'::text))
+                     Rows Removed by Filter: 77070
+                     Buffers: shared hit=3577
+ Planning Time: 0.052 ms
+ Execution Time: 152.057 ms
+(16 rows)
+
+RESET
+RESET
+                                                                         QUERY PLAN
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Nested Loop  (cost=0.57..87.20 rows=8 width=37) (actual time=0.026..0.035 rows=8 loops=1)
+   Buffers: shared hit=27
+   ->  Index Scan using ix_material_paper_type on material m  (cost=0.29..20.68 rows=8 width=25) (actual time=0.015..0.017 rows=8 loops=1)
+         Index Cond: (paper_id = 1500)
+         Buffers: shared hit=3
+   ->  Limit  (cost=0.29..8.30 rows=1 width=12) (actual time=0.002..0.002 rows=1 loops=8)
+         Buffers: shared hit=24
+         ->  Index Scan using ix_material_version_latest on material_version x  (cost=0.29..8.30 rows=1 width=12) (actual time=0.002..0.002 rows=1 loops=8)
+               Index Cond: (material_id = m.material_id)
+               Buffers: shared hit=24
+ Planning:
+   Buffers: shared hit=79
+ Planning Time: 0.403 ms
+ Execution Time: 0.050 ms
+(14 rows)
+
+                                                                                               QUERY PLAN
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=3.10..123.50 rows=20 width=24) (actual time=0.061..0.303 rows=20 loops=1)
+   Buffers: shared hit=423
+   ->  Nested Loop  (cost=3.10..5432.96 rows=902 width=24) (actual time=0.060..0.301 rows=20 loops=1)
+         Buffers: shared hit=423
+         ->  Merge Join  (cost=2.81..5147.48 rows=902 width=32) (actual time=0.052..0.279 rows=20 loops=1)
+               Merge Cond: (r.result_version_id = mv_res.material_version_id)
+               Buffers: shared hit=382
+               ->  Nested Loop  (cost=2.28..3949.74 rows=902 width=32) (actual time=0.044..0.205 rows=20 loops=1)
+                     Buffers: shared hit=368
+                     ->  Nested Loop  (cost=1.99..3664.26 rows=902 width=40) (actual time=0.038..0.187 rows=20 loops=1)
+                           Buffers: shared hit=327
+                           ->  Nested Loop  (cost=1.71..3165.13 rows=902 width=36) (actual time=0.035..0.166 rows=20 loops=1)
+                                 Buffers: shared hit=267
+                                 ->  Nested Loop  (cost=1.42..2879.66 rows=902 width=44) (actual time=0.031..0.145 rows=20 loops=1)
+                                       Buffers: shared hit=226
+                                       ->  Nested Loop  (cost=1.13..2380.52 rows=902 width=40) (actual time=0.024..0.111 rows=20 loops=1)
+                                             Buffers: shared hit=166
+                                             ->  Nested Loop  (cost=0.85..2096.55 rows=902 width=48) (actual time=0.018..0.090 rows=20 loops=1)
+                                                   Buffers: shared hit=125
+                                                   ->  Nested Loop  (cost=0.57..1806.57 rows=902 width=48) (actual time=0.012..0.067 rows=20 loops=1)
+                                                         Buffers: shared hit=65
+                                                         ->  Index Scan using ix_result_version on experiment_result r  (cost=0.29..545.71 rows=902 width=24) (actual time=0.005..0.024 rows=20 loops=1)
+                                                               Filter: ((paper_figure_no)::text = '图3'::text)
+                                                               Rows Removed by Filter: 163
+                                                               Buffers: shared hit=5
+                                                         ->  Index Scan using experiment_run_pkey on experiment_run run  (cost=0.29..1.40 rows=1 width=48) (actual time=0.002..0.002 rows=1 loops=20)
+                                                               Index Cond: (run_id = r.run_id)
+                                                               Buffers: shared hit=60
+                                                   ->  Index Scan using experiment_task_pkey on experiment_task t  (cost=0.28..0.32 rows=1 width=16) (actual time=0.001..0.001 rows=1 loops=20)
+                                                         Index Cond: (task_id = run.task_id)
+                                                         Buffers: shared hit=60
+                                             ->  Index Only Scan using paper_pkey on paper p  (cost=0.28..0.31 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=20)
+                                                   Index Cond: (paper_id = t.paper_id)
+                                                   Heap Fetches: 0
+                                                   Buffers: shared hit=41
+                                       ->  Index Scan using material_version_pkey on material_version mv_code  (cost=0.29..0.55 rows=1 width=20) (actual time=0.001..0.001 rows=1 loops=20)
+                                             Index Cond: (material_version_id = run.code_version_id)
+                                             Buffers: shared hit=60
+                                 ->  Index Only Scan using material_pkey on material m_code  (cost=0.29..0.32 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=20)
+                                       Index Cond: (material_id = mv_code.material_id)
+                                       Heap Fetches: 0
+                                       Buffers: shared hit=41
+                           ->  Index Scan using material_version_pkey on material_version mv_data  (cost=0.29..0.55 rows=1 width=20) (actual time=0.001..0.001 rows=1 loops=20)
+                                 Index Cond: (material_version_id = run.data_version_id)
+                                 Buffers: shared hit=60
+                     ->  Index Only Scan using material_pkey on material m_data  (cost=0.29..0.32 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=20)
+                           Index Cond: (material_id = mv_data.material_id)
+                           Heap Fetches: 0
+                           Buffers: shared hit=41
+               ->  Index Scan using material_version_pkey on material_version mv_res  (cost=0.29..1126.57 rows=24019 width=16) (actual time=0.006..0.050 rows=496 loops=1)
+                     Buffers: shared hit=14
+         ->  Index Only Scan using material_pkey on material m_res  (cost=0.29..0.32 rows=1 width=8) (actual time=0.001..0.001 rows=1 loops=20)
+               Index Cond: (material_id = mv_res.material_id)
+               Heap Fetches: 0
+               Buffers: shared hit=41
+ Planning:
+   Buffers: shared hit=262
+ Planning Time: 5.817 ms
+ Execution Time: 0.398 ms
+(59 rows)
+
+SET
+SET
+                                                                                                           QUERY PLAN
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=4538.56..4558.35 rows=20 width=24) (actual time=16.248..16.303 rows=20 loops=1)
+   Buffers: shared hit=2217
+   ->  Hash Join  (cost=4538.56..5431.26 rows=902 width=24) (actual time=16.248..16.301 rows=20 loops=1)
+         Hash Cond: (mv_res.material_id = m_res.material_id)
+         Buffers: shared hit=2217
+         ->  Hash Join  (cost=3742.20..4632.53 rows=902 width=32) (actual time=13.124..13.174 rows=20 loops=1)
+               Hash Cond: (mv_res.material_version_id = r.result_version_id)
+               Buffers: shared hit=1961
+               ->  Seq Scan on material_version mv_res  (cost=0.00..731.19 rows=24019 width=16) (actual time=0.013..0.032 rows=496 loops=1)
+                     Buffers: shared hit=12
+               ->  Hash  (cost=3730.92..3730.92 rows=902 width=32) (actual time=13.068..13.073 rows=902 loops=1)
+                     Buckets: 1024  Batches: 1  Memory Usage: 65kB
+                     Buffers: shared hit=1949
+                     ->  Hash Join  (cost=3135.68..3730.92 rows=902 width=32) (actual time=10.908..12.974 rows=902 loops=1)
+                           Hash Cond: (m_data.material_id = mv_data.material_id)
+                           Buffers: shared hit=1949
+                           ->  Seq Scan on material m_data  (cost=0.00..496.16 rows=24016 width=8) (actual time=0.004..0.853 rows=24016 loops=1)
+                                 Buffers: shared hit=256
+                           ->  Hash  (cost=3124.41..3124.41 rows=902 width=40) (actual time=10.898..10.903 rows=902 loops=1)
+                                 Buckets: 1024  Batches: 1  Memory Usage: 72kB
+                                 Buffers: shared hit=1693
+                                 ->  Hash Join  (cost=2294.13..3124.41 rows=902 width=40) (actual time=8.664..10.796 rows=902 loops=1)
+                                       Hash Cond: (mv_data.material_version_id = run.data_version_id)
+                                       Buffers: shared hit=1693
+                                       ->  Seq Scan on material_version mv_data  (cost=0.00..731.19 rows=24019 width=20) (actual time=0.002..0.898 rows=24019 loops=1)
+                                             Buffers: shared hit=491
+                                       ->  Hash  (cost=2282.85..2282.85 rows=902 width=36) (actual time=8.655..8.660 rows=902 loops=1)
+                                             Buckets: 1024  Batches: 1  Memory Usage: 68kB
+                                             Buffers: shared hit=1202
+                                             ->  Hash Join  (cost=1687.61..2282.85 rows=902 width=36) (actual time=6.494..8.564 rows=902 loops=1)
+                                                   Hash Cond: (m_code.material_id = mv_code.material_id)
+                                                   Buffers: shared hit=1202
+                                                   ->  Seq Scan on material m_code  (cost=0.00..496.16 rows=24016 width=8) (actual time=0.002..0.861 rows=24016 loops=1)
+                                                         Buffers: shared hit=256
+                                                   ->  Hash  (cost=1676.34..1676.34 rows=902 width=44) (actual time=6.486..6.489 rows=902 loops=1)
+                                                         Buckets: 1024  Batches: 1  Memory Usage: 79kB
+                                                         Buffers: shared hit=946
+                                                         ->  Hash Join  (cost=846.06..1676.34 rows=902 width=44) (actual time=3.356..6.368 rows=902 loops=1)
+                                                               Hash Cond: (mv_code.material_version_id = run.code_version_id)
+                                                               Buffers: shared hit=946
+                                                               ->  Seq Scan on material_version mv_code  (cost=0.00..731.19 rows=24019 width=20) (actual time=0.006..1.304 rows=24019 loops=1)
+                                                                     Buffers: shared hit=491
+                                                               ->  Hash  (cost=834.78..834.78 rows=902 width=40) (actual time=3.343..3.346 rows=902 loops=1)
+                                                                     Buckets: 1024  Batches: 1  Memory Usage: 72kB
+                                                                     Buffers: shared hit=455
+                                                                     ->  Hash Join  (cost=695.47..834.78 rows=902 width=40) (actual time=2.888..3.255 rows=902 loops=1)
+                                                                           Hash Cond: (p.paper_id = t.paper_id)
+                                                                           Buffers: shared hit=455
+                                                                           ->  Seq Scan on paper p  (cost=0.00..119.03 rows=3003 width=8) (actual time=0.003..0.131 rows=3003 loops=1)
+                                                                                 Buffers: shared hit=89
+                                                                           ->  Hash  (cost=684.20..684.20 rows=902 width=48) (actual time=2.878..2.880 rows=902 loops=1)
+                                                                                 Buckets: 1024  Batches: 1  Memory Usage: 79kB
+                                                                                 Buffers: shared hit=366
+                                                                                 ->  Hash Join  (cost=590.90..684.20 rows=902 width=48) (actual time=2.324..2.772 rows=902 loops=1)
+                                                                                       Hash Cond: (t.task_id = run.task_id)
+                                                                                       Buffers: shared hit=366
+                                                                                       ->  Seq Scan on experiment_task t  (cost=0.00..73.02 rows=3002 width=16) (actual time=0.004..0.154 rows=3002 loops=1)
+                                                                                             Buffers: shared hit=43
+                                                                                       ->  Hash  (cost=579.62..579.62 rows=902 width=48) (actual time=2.313..2.315 rows=902 loops=1)
+                                                                                             Buckets: 1024  Batches: 1  Memory Usage: 79kB
+                                                                                             Buffers: shared hit=323
+                                                                                             ->  Hash Join  (cost=226.81..579.62 rows=902 width=48) (actual time=0.756..2.067 rows=902 loops=1)
+                                                                                                   Hash Cond: (run.run_id = r.run_id)
+                                                                                                   Buffers: shared hit=323
+                                                                                                   ->  Seq Scan on experiment_run run  (cost=0.00..310.03 rows=9003 width=48) (actual time=0.004..0.555 rows=9003 loops=1)
+                                                                                                         Buffers: shared hit=220
+                                                                                                   ->  Hash  (cost=215.54..215.54 rows=902 width=24) (actual time=0.745..0.746 rows=902 loops=1)
+                                                                                                         Buckets: 1024  Batches: 1  Memory Usage: 58kB
+                                                                                                         Buffers: shared hit=103
+                                                                                                         ->  Seq Scan on experiment_result r  (cost=0.00..215.54 rows=902 width=24) (actual time=0.007..0.663 rows=902 loops=1)
+                                                                                                               Filter: ((paper_figure_no)::text = '图3'::text)
+                                                                                                               Rows Removed by Filter: 8101
+                                                                                                               Buffers: shared hit=103
+         ->  Hash  (cost=496.16..496.16 rows=24016 width=8) (actual time=3.058..3.059 rows=24016 loops=1)
+               Buckets: 32768  Batches: 1  Memory Usage: 1195kB
+               Buffers: shared hit=256
+               ->  Seq Scan on material m_res  (cost=0.00..496.16 rows=24016 width=8) (actual time=0.016..1.461 rows=24016 loops=1)
+                     Buffers: shared hit=256
+ Planning:
+   Buffers: shared hit=103
+ Planning Time: 2.692 ms
+ Execution Time: 16.564 ms
+(82 rows)
+
+RESET
+RESET
+                                                                               QUERY PLAN
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Result  (cost=1.44..1.70 rows=1 width=32) (actual time=3.156..3.157 rows=1 loops=1)
+   Buffers: shared hit=529
+   InitPlan 1
+     ->  Seq Scan on account  (cost=0.00..1.11 rows=1 width=8) (actual time=0.008..0.009 rows=1 loops=1)
+           Filter: ((username)::text = 'sunhao'::text)
+           Rows Removed by Filter: 8
+           Buffers: shared hit=1
+   InitPlan 3
+     ->  Result  (cost=0.31..0.32 rows=1 width=8) (actual time=0.009..0.009 rows=1 loops=1)
+           Buffers: shared hit=3
+           InitPlan 2
+             ->  Limit  (cost=0.29..0.31 rows=1 width=8) (actual time=0.008..0.009 rows=1 loops=1)
+                   Buffers: shared hit=3
+                   ->  Index Only Scan using material_version_pkey on material_version  (cost=0.29..632.57 rows=24019 width=8) (actual time=0.008..0.008 rows=1 loops=1)
+                         Heap Fetches: 0
+                         Buffers: shared hit=3
+ Planning:
+   Buffers: shared hit=227
+ Planning Time: 0.744 ms
+ Execution Time: 3.229 ms
+(20 rows)
+
+ pg_stat_force_next_flush
+--------------------------
+
+(1 row)
+
+ pg_sleep
+----------
+
+(1 row)
+
+    table_name     |           index_name           | scans | tuples_read | tuples_fetched
+-------------------+--------------------------------+-------+-------------+----------------
+ material_version  | ix_material_version_latest     | 39022 |       39022 |          24008
+ experiment_run    | ix_run_task_started            |  3004 |        9004 |              0
+ experiment_result | ix_result_run                  |     4 |           4 |              4
+ audit_log         | ix_audit_object                |     1 |          40 |              0
+ confirmation      | ix_confirmation_current_person |     1 |          23 |              0
+ paper             | ix_paper_institute_created     |     1 |          20 |             20
+ access_grant      | ix_access_grant_active         |     0 |           0 |              0
+ confirmation      | ix_confirmation_current_batch  |     0 |           0 |              0
+(8 rows)

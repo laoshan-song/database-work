@@ -232,8 +232,18 @@ DECLARE
     v_batch_id bigint;
     v_status   text;
 BEGIN
+    IF TG_OP='UPDATE' AND NEW.batch_id<>OLD.batch_id THEN
+        RAISE EXCEPTION '不能移动批次快照';
+    END IF;
     v_batch_id := COALESCE(NEW.batch_id, OLD.batch_id);
-    SELECT status INTO v_status FROM submission_batch WHERE batch_id = v_batch_id;
+    SELECT status INTO v_status FROM submission_batch WHERE batch_id = v_batch_id FOR UPDATE;
+    IF TG_TABLE_NAME='batch_experiment' AND TG_OP<>'DELETE' THEN
+        IF NOT EXISTS (SELECT FROM experiment_run r JOIN experiment_task t USING(task_id)
+                         JOIN submission_batch b USING(paper_id)
+                        WHERE b.batch_id=v_batch_id AND r.run_id=NEW.run_id) THEN
+            RAISE EXCEPTION '实验运行与批次所属论文不一致';
+        END IF;
+    END IF;
     IF v_status IS NULL THEN
         RAISE EXCEPTION '批次 % 不存在', v_batch_id;
     END IF;
@@ -383,6 +393,10 @@ DECLARE
     v_status text;
 BEGIN
     SELECT status INTO v_status FROM submission_batch WHERE batch_id = NEW.batch_id;
+    IF NOT fn_is_institute_admin(NEW.reviewer_person_id,
+        (SELECT institute_id FROM submission_batch WHERE batch_id=NEW.batch_id)) THEN
+        RAISE EXCEPTION '审核人必须是主管研究所管理员';
+    END IF;
     IF NEW.action = 'ACCEPT' AND v_status <> 'PENDING_ADMIN' THEN
         RAISE EXCEPTION '只有待审核批次可以受理（当前 %）', v_status;
     END IF;

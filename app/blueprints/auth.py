@@ -31,7 +31,6 @@ def login():
             session["account_id"] = account["account_id"]
             session.permanent = True
             execute("UPDATE account SET last_login_at = now() WHERE account_id = %s", (account["account_id"],))
-            flash(f"欢迎回来，{account['name']}", "success")
             return redirect(safe_next(request.args.get("next")) or url_for("main.dashboard"))
 
     return render_template("login.html")

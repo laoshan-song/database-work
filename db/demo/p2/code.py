@@ -1,0 +1,1 @@
+print("Control group B")

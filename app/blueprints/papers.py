@@ -1,3 +1,4 @@
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -7,7 +8,7 @@ from flask import (Blueprint, abort, current_app, flash, g, redirect, render_tem
 from ..db import execute, query, query_one, transaction
 from ..security import (can_view_paper, is_institute_admin, login_required,
                         paper_permissions, require_paper_manage, require_paper_view)
-from ..utils import as_int, client_ip, flash_op, record_access, save_upload
+from ..utils import as_int, client_ip, flash_op, record_access, remove_upload, save_upload
 
 bp = Blueprint("papers", __name__)
 
@@ -42,16 +43,24 @@ def list_papers():
 
     sql = [
         """
-        SELECT v.*, p.updated_at, p.doi
+        SELECT v.*, p.updated_at, p.doi,
+               (SELECT string_agg(per.name,'、' ORDER BY pa.author_order)
+                  FROM paper_author pa JOIN person per USING(person_id) WHERE pa.paper_id=p.paper_id) author_names
           FROM v_submission_overview v
           JOIN paper p ON p.paper_id = v.paper_id
          WHERE 1 = 1
         """
     ]
-    params = []
+    sql.append(""" AND (v.owner_person_id=%s OR v.institute_id=ANY(%s) OR %s
+        OR EXISTS (SELECT FROM paper_author WHERE paper_id=v.paper_id AND person_id=%s)
+        OR EXISTS (SELECT FROM paper_maintainer WHERE paper_id=v.paper_id AND person_id=%s AND revoked_at IS NULL))""")
+    params = [g.user["person_id"], g.user["admin_institutes"], g.user["is_system_admin"],
+              g.user["person_id"], g.user["person_id"]]
     if q:
-        sql.append(" AND (v.title ILIKE %s OR p.keywords ILIKE %s OR v.owner_name ILIKE %s)")
-        params += [f"%{q}%", f"%{q}%", f"%{q}%"]
+        sql.append(" AND (v.title ILIKE %s OR p.keywords ILIKE %s OR v.owner_name ILIKE %s"
+                   " OR EXISTS (SELECT FROM paper_author pa JOIN person per USING(person_id)"
+                   " WHERE pa.paper_id=v.paper_id AND per.name ILIKE %s))")
+        params += [f"%{q}%"] * 4
     if institute_id:
         sql.append(" AND v.institute_id = %s")
         params.append(institute_id)
@@ -73,7 +82,7 @@ def list_papers():
                         WHERE pa.paper_id = v.paper_id AND pa.person_id = %s))"""
         )
         params += [g.user["person_id"], g.user["person_id"]]
-    sql.append(" ORDER BY v.paper_id DESC")
+    sql.append(" ORDER BY v.last_updated_at DESC NULLS LAST, v.paper_id")
 
     rows = query("".join(sql), params)
     institutes = query("SELECT institute_id, name FROM institute ORDER BY name")
@@ -341,6 +350,10 @@ def reorder_authors(paper_id):
     paper = get_paper(paper_id)
     require_paper_manage(paper)
     authors = query("SELECT person_id FROM paper_author WHERE paper_id = %s", (paper_id,))
+    positions = [as_int(request.form.get(f"order_{r['person_id']}")) for r in authors]
+    if any(n is None or n < 1 or n > len(authors) for n in positions) or len(set(positions)) != len(authors):
+        flash("请从 1 开始连续编号，每位作者的顺序不能重复", "warning")
+        return redirect(url_for("papers.paper_detail", paper_id=paper_id))
     try:
         with transaction() as cur:
             # 两阶段更新，避免唯一约束在交换顺序时冲突
@@ -401,6 +414,31 @@ def revoke_maintainer(paper_id, person_id):
     return redirect(url_for("papers.paper_detail", paper_id=paper_id))
 
 
+@contextmanager
+def upload_transaction(meta):
+    try:
+        with transaction() as cur:
+            yield cur
+    except psycopg.OperationalError:
+        # A lost connection may hide a successful COMMIT. Keep the file for reconciliation.
+        raise
+    except BaseException:
+        remove_upload(meta["abs_path"])
+        raise
+
+
+def insert_file_object(cur, meta):
+    cur.execute(
+        """
+        INSERT INTO file_object (storage_key, original_name, file_format, size_bytes, sha256, uploaded_by)
+        VALUES (%s, %s, %s, %s, %s, %s) RETURNING file_id
+        """,
+        (meta["storage_key"], meta["original_name"], meta["file_format"],
+         meta["size_bytes"], meta["sha256"], g.user["person_id"]),
+    )
+    return cur.fetchone()["file_id"]
+
+
 @bp.route("/papers/<int:paper_id>/versions", methods=("POST",))
 @login_required
 def upload_paper_version(paper_id):
@@ -410,21 +448,14 @@ def upload_paper_version(paper_id):
         meta = save_upload(request.files.get("file"))
     except ValueError as exc:
         flash(str(exc), "warning")
-        return redirect(url_for("papers.paper_detail", paper_id=paper_id))
-    with transaction() as cur:
+        return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-version"))
+    with upload_transaction(meta) as cur:
         cur.execute("SELECT paper_id FROM paper WHERE paper_id = %s FOR UPDATE", (paper_id,))
-        version_no = 1 + (query_one(
-            "SELECT COALESCE(max(version_no), 0) AS v FROM paper_version WHERE paper_id = %s",
-            (paper_id,))["v"])
         cur.execute(
-            """
-            INSERT INTO file_object (storage_key, original_name, file_format, size_bytes, sha256, uploaded_by)
-            VALUES (%s, %s, %s, %s, %s, %s) RETURNING file_id
-            """,
-            (meta["storage_key"], meta["original_name"], meta["file_format"],
-             meta["size_bytes"], meta["sha256"], g.user["person_id"]),
-        )
-        file_id = cur.fetchone()["file_id"]
+            "SELECT COALESCE(max(version_no), 0) AS v FROM paper_version WHERE paper_id = %s",
+            (paper_id,))
+        version_no = 1 + cur.fetchone()["v"]
+        file_id = insert_file_object(cur, meta)
         cur.execute(
             """
             INSERT INTO paper_version (paper_id, version_no, stage, file_id, change_note, created_by)
@@ -434,7 +465,7 @@ def upload_paper_version(paper_id):
              request.form.get("change_note") or None, g.user["person_id"]),
         )
     flash(f"论文版本 V{version_no} 已上传（SHA-256 已记录）", "success")
-    return redirect(url_for("papers.paper_detail", paper_id=paper_id))
+    return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-version"))
 
 
 @bp.route("/papers/<int:paper_id>/materials", methods=("POST",))
@@ -446,14 +477,14 @@ def create_material(paper_id):
     name = (request.form.get("name") or "").strip()
     if not name:
         flash("请填写材料名称", "warning")
-        return redirect(url_for("papers.paper_detail", paper_id=paper_id))
+        return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-materials"))
     try:
         meta = save_upload(request.files.get("file"))
     except ValueError as exc:
         flash(str(exc), "warning")
-        return redirect(url_for("papers.paper_detail", paper_id=paper_id))
+        return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-materials"))
     try:
-        with transaction() as cur:
+        with upload_transaction(meta) as cur:
             cur.execute(
                 """
                 INSERT INTO material (paper_id, material_type, name, description)
@@ -463,15 +494,7 @@ def create_material(paper_id):
                  request.form.get("description") or None),
             )
             material_id = cur.fetchone()["material_id"]
-            cur.execute(
-                """
-                INSERT INTO file_object (storage_key, original_name, file_format, size_bytes, sha256, uploaded_by)
-                VALUES (%s, %s, %s, %s, %s, %s) RETURNING file_id
-                """,
-                (meta["storage_key"], meta["original_name"], meta["file_format"],
-                 meta["size_bytes"], meta["sha256"], g.user["person_id"]),
-            )
-            file_id = cur.fetchone()["file_id"]
+            file_id = insert_file_object(cur, meta)
             cur.execute(
                 """
                 INSERT INTO material_version (material_id, version_no, file_id, sha256, change_note, created_by)
@@ -482,7 +505,7 @@ def create_material(paper_id):
         flash(f"材料「{name}」V1 已上传", "success")
     except psycopg.errors.UniqueViolation:
         flash("该论文下已存在同名材料", "danger")
-    return redirect(url_for("papers.paper_detail", paper_id=paper_id))
+    return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-materials"))
 
 
 @bp.route("/papers/<int:paper_id>/materials/<int:material_id>/versions", methods=("POST",))
@@ -501,21 +524,14 @@ def upload_material_version(paper_id, material_id):
         meta = save_upload(request.files.get("file"))
     except ValueError as exc:
         flash(str(exc), "warning")
-        return redirect(url_for("papers.paper_detail", paper_id=paper_id))
-    with transaction() as cur:
+        return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-materials"))
+    with upload_transaction(meta) as cur:
         cur.execute("SELECT material_id FROM material WHERE material_id = %s FOR UPDATE", (material_id,))
-        version_no = 1 + (query_one(
-            "SELECT COALESCE(max(version_no), 0) AS v FROM material_version WHERE material_id = %s",
-            (material_id,))["v"])
         cur.execute(
-            """
-            INSERT INTO file_object (storage_key, original_name, file_format, size_bytes, sha256, uploaded_by)
-            VALUES (%s, %s, %s, %s, %s, %s) RETURNING file_id
-            """,
-            (meta["storage_key"], meta["original_name"], meta["file_format"],
-             meta["size_bytes"], meta["sha256"], g.user["person_id"]),
-        )
-        file_id = cur.fetchone()["file_id"]
+            "SELECT COALESCE(max(version_no), 0) AS v FROM material_version WHERE material_id = %s",
+            (material_id,))
+        version_no = 1 + cur.fetchone()["v"]
+        file_id = insert_file_object(cur, meta)
         cur.execute(
             """
             INSERT INTO material_version (material_id, version_no, file_id, sha256, change_note, created_by)
@@ -525,7 +541,27 @@ def upload_material_version(paper_id, material_id):
              g.user["person_id"]),
         )
     flash(f"材料「{material['name']}」V{version_no} 已上传，历史版本仍可查询", "success")
-    return redirect(url_for("papers.paper_detail", paper_id=paper_id))
+    return redirect(url_for("papers.paper_detail", paper_id=paper_id, _anchor="tab-materials"))
+
+
+@bp.get("/manuscripts/<int:version_id>/download")
+@login_required
+def download_manuscript(version_id):
+    row = query_one("""
+        SELECT f.original_name, f.storage_key FROM paper_version pv
+        JOIN file_object f USING(file_id) JOIN paper p USING(paper_id)
+        WHERE pv.paper_version_id=%s AND (
+            p.owner_person_id=%s OR fn_is_institute_admin(%s,p.institute_id)
+            OR fn_is_paper_maintainer(%s,p.paper_id)
+            OR EXISTS (SELECT FROM submission_batch b JOIN batch_author ba USING(batch_id)
+                       WHERE b.paper_version_id=pv.paper_version_id AND ba.person_id=%s))
+    """, (version_id, *([g.user["person_id"]] * 4)))
+    if not row:
+        abort(403)
+    path = Path(current_app.config["UPLOAD_DIR"]) / row["storage_key"]
+    if not path.is_file():
+        abort(404)
+    return send_file(path, as_attachment=True, download_name=row["original_name"])
 
 
 @bp.route("/materials/<int:material_version_id>")
@@ -553,17 +589,17 @@ def material_detail(material_version_id):
         (g.user["account_id"], material_version_id),
     )["mode"]
     if mode is None:
-        require_paper_view(paper)
+        abort(403)
     versions = query(
         """
         SELECT mv.version_no, mv.material_version_id, mv.created_at, mv.change_note,
                (SELECT count(*) FROM batch_material bm
                  WHERE bm.material_version_id = mv.material_version_id) AS used_in_batches
           FROM material_version mv
-         WHERE mv.material_id = %s
+         WHERE mv.material_id = %s AND fn_can_view_material(%s,mv.material_version_id)
          ORDER BY mv.version_no DESC
         """,
-        (mv["material_id"],),
+        (mv["material_id"],g.user["account_id"]),
     )
     return render_template("papers/material_detail.html", mv=mv, paper=paper,
                            mode=mode, versions=versions)
@@ -595,6 +631,9 @@ def download_material(material_version_id):
                       f"mode={mode}, ip={client_ip()}")
         abort(403)
 
+    path = Path(current_app.config["UPLOAD_DIR"]) / mv["storage_key"]
+    if not path.is_file():
+        abort(404)
     if mode.startswith("GRANT:"):
         grant = query_one(
             """
@@ -614,8 +653,4 @@ def download_material(material_version_id):
         record_access(g.user["account_id"], material_version_id, "DOWNLOAD",
                       f"mode={mode}, ip={client_ip()}")
 
-    path = Path(current_app.config["UPLOAD_DIR"]) / mv["storage_key"]
-    if not path.exists():
-        flash("文件不存在，请重新上传", "danger")
-        return redirect(url_for("papers.material_detail", material_version_id=material_version_id))
     return send_file(path, as_attachment=True, download_name=mv["original_name"])

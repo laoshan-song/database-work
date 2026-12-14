@@ -1,8 +1,9 @@
 import json
+from pathlib import Path
 from datetime import datetime
 
 import psycopg
-from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
+from flask import current_app, Blueprint, abort, flash, g, redirect, render_template, request, url_for
 
 from ..db import execute, query, query_one
 from ..security import login_required, paper_permissions, require_paper_view
@@ -143,6 +144,12 @@ def run_new(task_id):
     except (ValueError, json.JSONDecodeError) as exc:
         flash(f"参数格式错误：{exc}", "danger")
         return redirect(url_for("experiments.task_detail", task_id=task_id))
+    if request.form.get("status", "SUCCESS") == "SUCCESS" and (not params or any(
+        not request.form.get(k, "").strip() for k in ("started_at", "ended_at", "hardware_env",
+                                                      "software_env", "config_version_id", "log_version_id")
+    )):
+        flash("成功运行需要起止时间、参数、软硬件环境、配置和日志版本。请补齐后再登记。", "warning")
+        return redirect(url_for("experiments.task_detail", task_id=task_id))
     try:
         execute(
             """
@@ -217,14 +224,14 @@ def result_new(run_id):
 def trace():
     figure = (request.args.get("figure") or "").strip()
     keyword = (request.args.get("keyword") or "").strip()
-    sql = ["SELECT * FROM v_result_trace WHERE 1 = 1"]
-    params = []
+    sql = ["SELECT * FROM v_result_trace WHERE fn_can_view_material(%s,result_version_id)"]
+    params = [g.user["account_id"]]
     if figure:
         sql.append(" AND paper_figure_no ILIKE %s")
         params.append(f"%{figure}%")
     if keyword:
-        sql.append(" AND (result_name ILIKE %s OR conclusion ILIKE %s OR metric_summary ILIKE %s)")
-        params += [f"%{keyword}%", f"%{keyword}%", f"%{keyword}%"]
+        sql.append(" AND (paper_title ILIKE %s OR result_name ILIKE %s OR conclusion ILIKE %s OR metric_summary ILIKE %s)")
+        params += [f"%{keyword}%"] * 4
     sql.append(" ORDER BY started_at DESC")
     rows = query("".join(sql), params)
     return render_template("experiments/trace.html", rows=rows,
@@ -234,7 +241,34 @@ def trace():
 @bp.route("/trace/<int:result_id>")
 @login_required
 def trace_detail(result_id):
-    row = query_one("SELECT * FROM v_result_trace WHERE result_id = %s", (result_id,))
+    row = query_one("SELECT * FROM v_result_trace WHERE result_id = %s AND fn_can_view_material(%s,result_version_id)", (result_id, g.user["account_id"]))
     if not row:
         abort(404)
-    return render_template("experiments/trace_detail.html", r=row)
+    alternatives = query("""
+        SELECT result_id,run_label,result_version_no FROM v_result_trace
+         WHERE task_id=%s AND paper_figure_no IS NOT DISTINCT FROM %s
+           AND fn_can_view_material(%s,result_version_id) ORDER BY started_at,result_id
+    """, (row["task_id"], row["paper_figure_no"], g.user["account_id"]))
+    files = query("""
+        SELECT mv.material_version_id AS id, mv.version_no, f.original_name, f.sha256,
+               f.storage_key, f.size_bytes, m.material_type, fn_access_mode(%s,mv.material_version_id) AS mode
+          FROM material_version mv JOIN material m USING(material_id) JOIN file_object f USING(file_id)
+         WHERE mv.material_version_id=ANY(%s)
+    """, (g.user["account_id"], [row[k+"_version_id"] for k in ("code","data","config","log","result")]))
+    files = {f["id"]: f for f in files if f["mode"]}
+    result = files.get(row["result_version_id"])
+    curve = []
+    # 只为有直接访问权的用户预览小型 JSON，限次授权必须通过下载接口。
+    if result and result["mode"] in ("AUTHOR","PUBLIC","INSTITUTE") and result["size_bytes"]<=65536:
+        try:
+            data = json.loads((current_app.config["UPLOAD_DIR"] / result["storage_key"]).read_bytes())
+            epochs, values = data["epochs"], data["validation_accuracy"]
+            if (isinstance(epochs,list) and isinstance(values,list) and 2<=len(epochs)==len(values)<=100
+                    and all(type(e) is int and 0<=e<=1000000 for e in epochs)
+                    and all(isinstance(v,(int,float)) and 0<=v<=1 for v in values)
+                    and all(x<y for x,y in zip(epochs,epochs[1:]))):
+                curve = [(48+464*(e-epochs[0])/(epochs[-1]-epochs[0]), 178-150*v, e, round(100*v,1))
+                         for e,v in zip(epochs,values)]
+        except (OSError, ValueError, TypeError, KeyError, RecursionError):
+            pass
+    return render_template("experiments/trace_detail.html", r=row, files=files, curve=curve, alternatives=alternatives)

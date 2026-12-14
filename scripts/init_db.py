@@ -8,13 +8,11 @@
 
 说明：
     * 01_schema.sql 会 DROP SCHEMA srdp CASCADE，因此本脚本适合“重置演示环境”；
-    * 演示文件内容约定为 b"SRDP-DEMO:" + storage_key，与 06_seed.sql 中
-      pgcrypto.digest(...) 计算的 SHA-256 完全一致，可用于校验文件完整性。
+    * 演示文件来自 db/demo，写入后按数据库元数据核对大小和 SHA-256。
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 import sys
 from pathlib import Path
@@ -30,16 +28,9 @@ import psycopg  # noqa: E402
 from dotenv import load_dotenv  # noqa: E402
 from psycopg.conninfo import conninfo_to_dict, make_conninfo  # noqa: E402
 
-SQL_FILES = [
-    "01_schema.sql",
-    "02_views.sql",
-    "03_functions.sql",
-    "04_triggers.sql",
-    "05_indexes.sql",
-    "06_seed.sql",
-]
+from psycopg import sql  # noqa: E402
 
-DEMO_PREFIX = b"SRDP-DEMO:"
+from scripts.db_setup import ensure_demo_files, run_sql_files  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -66,69 +57,15 @@ def ensure_database(conninfo: str) -> str:
             "SELECT 1 FROM pg_database WHERE datname = %s", (dbname,)
         ).fetchone()
         if not exists:
-            conn.execute(f'CREATE DATABASE "{dbname}" ENCODING \'UTF8\' TEMPLATE template0')
+            conn.execute(
+                sql.SQL("CREATE DATABASE {} ENCODING 'UTF8' TEMPLATE template0").format(
+                    sql.Identifier(dbname)
+                )
+            )
             print(f"[db] 已创建数据库 {dbname}")
         else:
             print(f"[db] 数据库 {dbname} 已存在")
     return dbname
-
-
-def run_sql_files(conninfo: str) -> None:
-    db_dir = ROOT / "db"
-    with psycopg.connect(conninfo, autocommit=True) as conn:
-        for name in SQL_FILES:
-            path = db_dir / name
-            if not path.is_file():
-                raise SystemExit(f"缺少脚本：{path}")
-            sql = path.read_text(encoding="utf-8")
-            print(f"[sql] 执行 {name} ...", end=" ", flush=True)
-            try:
-                conn.execute(sql)
-            except Exception as exc:  # noqa: BLE001
-                print("失败")
-                raise SystemExit(f"{name} 执行失败：{exc}") from exc
-            print("完成")
-
-
-def with_search_path(conninfo: str) -> str:
-    params = conninfo_to_dict(conninfo)
-    options = params.get("options", "")
-    if "search_path" not in options:
-        options = (options + " -c search_path=srdp,public").strip()
-    return make_conninfo(**dict(params, options=options))
-
-
-def write_demo_files(conninfo: str) -> None:
-    upload_dir = Path(os.environ.get("SRDP_UPLOAD_DIR") or (ROOT / "uploads"))
-    with psycopg.connect(with_search_path(conninfo)) as conn:
-        rows = conn.execute(
-            """
-            SELECT storage_key, size_bytes, sha256
-              FROM file_object
-             WHERE storage_key LIKE %s
-             ORDER BY file_id
-            """,
-            ("demo/%",),
-        ).fetchall()
-
-    written = skipped = 0
-    for storage_key, size_bytes, sha256 in rows:
-        path = upload_dir / storage_key
-        content = DEMO_PREFIX + storage_key.encode("utf-8")
-        if path.exists() and path.stat().st_size == size_bytes:
-            skipped += 1
-            continue
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_bytes(content)
-        actual = hashlib.sha256(content).hexdigest()
-        if len(content) != size_bytes or actual != sha256:
-            raise SystemExit(
-                f"演示文件校验失败：{storage_key} "
-                f"(size {len(content)}/{size_bytes}, sha256 {actual[:12]}/{sha256[:12]})"
-            )
-        written += 1
-
-    print(f"[files] 生成 {written} 个，跳过已存在 {skipped} 个，目录 {upload_dir}")
 
 
 def main() -> None:
@@ -136,9 +73,10 @@ def main() -> None:
     conninfo = target_conninfo(args)
     if not args.skip_create:
         ensure_database(conninfo)
-    run_sql_files(conninfo)
-    if not args.no_files:
-        write_demo_files(conninfo)
+    with psycopg.connect(conninfo, autocommit=True) as conn:
+        run_sql_files(conn)
+        if not args.no_files:
+            ensure_demo_files(conn)
     print("\n初始化完成。启动应用：python run.py")
     print("演示账号：admin / lina / wangqiang / chenjing / zhaolei / sunhao / ops")
     print("统一密码：Demo@2026")

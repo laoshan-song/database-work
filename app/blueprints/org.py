@@ -4,7 +4,7 @@ import psycopg
 from flask import Blueprint, abort, flash, g, redirect, render_template, request, url_for
 from werkzeug.security import generate_password_hash
 
-from ..db import execute, query, query_one
+from ..db import execute, query, query_one, transaction
 from ..security import is_institute_admin, login_required
 from ..utils import as_int
 
@@ -14,6 +14,48 @@ bp = Blueprint("org", __name__)
 def _require_admin(institute_id):
     if not is_institute_admin(institute_id):
         abort(403)
+
+
+@bp.post("/institutes/new", defaults={"institute_id": None})
+@bp.post("/institutes/<int:institute_id>/edit")
+@login_required
+def save_institute(institute_id):
+    if institute_id is None:
+        if not g.user["is_system_admin"]:
+            abort(403)
+    else:
+        _require_admin(institute_id)
+    name = request.form.get("name", "").strip()
+    code = request.form.get("code", "").strip()
+    head = as_int(request.form.get("head_person_id"))
+    if not name or not code:
+        flash("请填写研究所名称与编号", "warning")
+        return redirect(url_for("org.institutes"))
+    if head and (not institute_id or not query_one(
+        "SELECT FROM person WHERE person_id=%s AND home_institute_id=%s AND status='ACTIVE'",
+        (head, institute_id),
+    )):
+        abort(400)
+    fields = (name, code, request.form.get("intro"), request.form.get("contact_email"), head)
+    try:
+        with transaction() as cur:
+            action = "UPDATE" if institute_id else "CREATE"
+            if institute_id:
+                cur.execute("""UPDATE institute SET name=%s,code=%s,intro=%s,contact_email=%s,
+                               head_person_id=%s WHERE institute_id=%s""", (*fields, institute_id))
+                if not cur.rowcount:
+                    abort(404)
+            else:
+                cur.execute("""INSERT INTO institute(name,code,intro,contact_email,head_person_id)
+                               VALUES (%s,%s,%s,%s,%s) RETURNING institute_id""", fields)
+                institute_id = cur.fetchone()["institute_id"]
+            cur.execute("SELECT fn_audit(%s,'institute',%s,%s,jsonb_build_object('name',%s::text))",
+                        (g.user["person_id"], str(institute_id), action, name))
+    except psycopg.errors.UniqueViolation:
+        flash("研究所编号或名称已存在", "danger")
+        return redirect(url_for("org.institutes"))
+    flash("研究所资料已保存", "success")
+    return redirect(url_for("org.institute_detail", institute_id=institute_id))
 
 
 @bp.route("/institutes")

@@ -1,0 +1,18 @@
+<details class="card p-3 mb-3">
+  <summary class="fw-semibold text-primary">{{ '维护研究所资料' if inst else '新增研究所' }}</summary>
+  <form method="post" class="row g-3 mt-1" action="{{ url_for('org.save_institute',institute_id=inst.institute_id if inst else none) }}">
+    <label class="col-md-3">研究所编号<input class="form-control" name="code" maxlength="32" value="{{ inst.code if inst }}" required></label>
+    <label class="col-md-5">名称<input class="form-control" name="name" maxlength="128" value="{{ inst.name if inst }}" required></label>
+    <label class="col-md-4">联系邮箱<input class="form-control" type="email" maxlength="128" name="contact_email" value="{{ inst.contact_email or '' if inst }}"></label>
+    <label class="col-md-8">简介<textarea class="form-control" name="intro">{{ inst.intro or '' if inst }}</textarea></label>
+    {% if inst %}
+    <label class="col-md-4">负责人<select name="head_person_id" class="form-select">
+      <option value="">尚未指定</option>
+      {% for p in persons if p.status=='ACTIVE' %}
+      <option value="{{ p.person_id }}" {{ 'selected' if p.person_id==inst.head_person_id }}>{{ p.name }} · {{ p.employee_no }}</option>
+      {% endfor %}
+    </select></label>
+    {% endif %}
+    <div><button class="btn btn-primary">保存研究所资料</button></div>
+  </form>
+</details>

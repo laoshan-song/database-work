@@ -10,12 +10,12 @@
 </head>
 <body>
 <div class="login-wrap">
-  <div class="card login-card shadow-lg">
+  <div class="card login-card">
     <div class="card-body">
       <div class="login-brand">
         <div class="logo"><i class="bi bi-database-fill-check"></i></div>
         <h1>科研论文原始数据汇交管理平台</h1>
-        <p>作者确认 · 管理员审核 · 归档共享 · 实验追溯</p>
+        <p>登录后查看待办和论文进度</p>
       </div>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
@@ -23,6 +23,7 @@
           <div class="alert alert-{{ category }} py-2 mb-3">{{ message }}</div>
         {% endfor %}
       {% endwith %}
+
 
       <form method="post">
         <div class="mb-3">
@@ -39,12 +40,12 @@
         </button>
       </form>
 
-      <div class="demo-accounts mt-3">
-        <div class="fw-semibold text-dark mb-1">演示账号（密码均为 <code>Demo@2026</code>）</div>
-        <div><code>admin</code> 研究所管理员 · <code>lina</code> 论文负责人 · <code>wangqiang</code> / <code>chenjing</code> 内部作者</div>
-        <div><code>zhaolei</code> 外部作者 · <code>sunhao</code> 数据使用者 · <code>ops</code> 平台运维</div>
-        <div><code>liumin</code> / <code>zhengkai</code> 对照研究所（跨所权限验证）</div>
-      </div>
+      {% if config.CLASSROOM %}
+      <details class="mt-4 small text-secondary">
+        <summary>课程测试账号</summary>
+        <p class="mt-2 mb-1">负责人 lina，外部作者 zhaolei，研究所管理员 admin，数据使用者 sunhao。统一密码 Demo@2026。</p>
+      </details>
+      {% endif %}
     </div>
   </div>
 </div>
