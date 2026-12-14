@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}共享材料{% endblock %}
-{% block page_title %}共享材料{% endblock %}
-{% block page_sub %}按论文查找已归档的版本，受限材料需先申请。{% endblock %}
+{% block title %}找文件{% endblock %}
+{% block page_title %}找文件{% endblock %}
+{% block page_sub %}输入论文或文件名称。有权限的文件可以直接下载，其他文件请先申请。{% endblock %}
 
 {% block content %}
 <form class="searchline" method="get">
-  <input class="form-control" aria-label="搜索材料" name="q" value="{{ q }}" placeholder="搜索论文或材料">
+  <input class="form-control" aria-label="搜索材料" name="q" value="{{ q }}" placeholder="搜索论文或文件">
   <select class="form-select w-auto" name="type" aria-label="材料类型">
     <option value="">全部类型</option>
     {% for code,name in MATERIAL_TYPES.items() %}<option value="{{ code }}" {{ 'selected' if code==material_type }}>{{ name }}</option>{% endfor %}

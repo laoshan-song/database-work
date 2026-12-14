@@ -17,12 +17,12 @@
       {% for link,name,active in [
         ('/', '工作台', ep=='main.dashboard'),
         ('/papers', '我的论文', ep.startswith(('papers.','batches.'))),
-        ('/trace', '实验追溯', ep.startswith('experiments.')),
-        ('/access/browse', '共享材料', ep.startswith('access.'))] %}
+        ('/trace', '查图表来源', ep.startswith('experiments.')),
+        ('/access/browse', '找文件', ep.startswith('access.'))] %}
         <a href="{{ link }}" {% if active %}aria-current="page"{% endif %}>{{ name }}</a>
       {% endfor %}
       {% if g.user and (g.user.admin_institutes or g.user.is_system_admin) %}
-      <a href="/admin" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>管理</a>
+      <a href="/admin" {% if ep.startswith('admin.') %}aria-current="page"{% endif %}>审核</a>
       {% endif %}
     </nav>
     {% if g.user %}<div class="dropdown profile">
@@ -33,7 +33,7 @@
         <div class="dropdown-header">{{ g.user.email }}</div>
         <a class="dropdown-item" href="/guide">使用指南</a>
         <a class="dropdown-item" href="/institutes">研究所与人员</a>
-        <a class="dropdown-item" href="/access">我的申请与授权</a>
+        <a class="dropdown-item" href="/access">我的下载申请</a>
         <hr class="dropdown-divider">
         <form method="post" action="/logout"><button class="dropdown-item">退出登录</button></form>
       </div>
@@ -75,8 +75,8 @@
     </nav>
     {% elif ep.startswith('access.') %}
     <nav class="subnav">
-      <a href="/access/browse" class="{{ 'selected' if ep=='access.browse' }}">材料目录</a>
-      <a href="/access" class="{{ 'selected' if ep=='access.my_access' }}">我的申请与授权</a>
+      <a href="/access/browse" class="{{ 'selected' if ep=='access.browse' }}">全部文件</a>
+      <a href="/access" class="{{ 'selected' if ep=='access.my_access' }}">我的下载申请</a>
     </nav>
     {% endif %}
     {% block content %}{% endblock %}

@@ -25,9 +25,9 @@
 {% if not guide %}
 <section class="portal-hero">
   <div>
-    <div class="portal-label">科研数据管理 · SRDP</div>
-    <h1>科研论文原始数据<br>汇交管理平台</h1>
-    <p>把论文、实验和文件版本保存在同一份汇交记录里。作者逐人确认，研究所审核归档，读者可以从论文图表追溯到原始数据。</p>
+    <div class="portal-label">科研论文原始数据汇交管理平台</div>
+    <h1>论文里的每张图，<br>都能找到原始数据。</h1>
+    <p>作者把论文、代码和数据一起提交。老师能看到每次修改，其他人需要使用文件时，可以申请下载。</p>
     <div class="d-flex gap-3 flex-wrap">
       {% if static_site and not platform_url %}
       <a class="btn btn-primary" href="/batches/1/compare/2">查看修订案例 →</a>
@@ -36,7 +36,7 @@
       {% else %}
       <a class="btn btn-primary" href="{{ '/' if g.user else '/login' }}">{{ '进入工作台' if g.user else '登录平台' }} →</a>
       {% endif %}
-      <a class="btn btn-outline-secondary" href="/guide">使用指南</a>
+      <a class="btn btn-outline-secondary" href="/demo">看一篇论文如何通过审核 →</a>
     </div>
   </div>
   <article class="sample-sheet">
@@ -54,11 +54,11 @@
       </svg>
       <div class="d-flex justify-content-between small text-secondary"><span>第 0 轮</span><span>第 50 轮</span></div>
     </div>
-    <a href="/trace/2">追溯这次实验 →</a>
+    <a href="/trace/2">查看图 3 用了哪些数据 →</a>
   </article>
 </section>
 <section class="portal-paths">
-  {% for title,desc,href in [('论文档案','查看署名、论文稿和原始材料。','/papers/1'),('修订记录','对照退回意见，查看第二轮补交内容。','/batches/1/compare/2'),('共享材料','按版本查找可下载的实验文件。','/access/browse')] %}
+  {% for title,desc,href in [('论文档案','查看署名、论文稿和原始材料。','/papers/1'),('两次提交对比','看看第一次为什么被退回。','/batches/1/compare/2'),('找文件','查找可下载的代码和数据。','/access/browse')] %}
   <a href="{{ href }}"><strong>{{ title }} ↗</strong><span>{{ desc }}</span></a>
   {% endfor %}
 </section>

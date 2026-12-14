@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block title %}第 {{ batch.round_no }} 轮批次 · {{ batch.paper_title }}{% endblock %}
-{% block page_title %}第 {{ batch.round_no }} 轮汇交批次{% endblock %}
+{% block page_title %}第 {{ batch.round_no }} 轮提交详情{% endblock %}
 {% block page_sub %}
 <a class="text-decoration-none" href="{{ url_for('papers.paper_detail', paper_id=batch.paper_id) }}">{{ batch.paper_title }}</a>
 · {{ batch.institute_name }} · 负责人 {{ batch.owner_name }}
@@ -70,7 +70,7 @@
         </div>
 
         <div class="callout mt-3 small">
-          批次内容在发起确认时冻结：作者名单、材料版本与实验运行均以快照为准。
+          请先核对作者和文件。发起确认后，本轮名单、文件版本和实验记录将固定保存。
           后续上传的新版本不会改变本轮送审内容。
         </div></details>
       </div>

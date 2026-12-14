@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一篇论文如何通过审核 · 科研汇交</title>
+<link href="static/css/bootstrap.min.css" rel="stylesheet">
+<link href="static/css/app.css" rel="stylesheet">
+</head>
+<body class="walk">
+<header class="mast"><div class="wrap mast-row">
+<a class="wordmark" href="index.html">科研汇交</a>
+<span>数据库系统概论　/　课堂案例</span>
+<a href="guide.html" class="ms-auto">图文手册</a><a href="index.html">登录平台</a>
+</div></header>
+<main class="wrap">
+{% set steps = [
+('作者确认','谁提交了这篇论文？','李娜提交了论文、代码和实验数据。其他作者要核对署名和文件，全部确认后，负责人才能正式送审。','打开论文和文件','paper.html','为什么要存每位作者的确认？','同一篇论文可能修改多次。每次提交都保存当时的作者名单和确认记录，上一轮的同意不能代替这一轮。'),
+('审核修改','为什么第一次没通过？','只给代码还不够。第一次提交没写清运行软件的版本，别人很难重做实验。第二次补齐后，研究所才同意保存这份成果。','打开两次提交的对比','revisions.html','旧文件会被覆盖吗？','一篇论文对应多轮提交。每一轮都引用当时的文件版本，补交新版后仍能打开旧稿和退回意见。'),
+('图表来源','图 3 的 92.6% 来自哪次实验？','切换两次实验，比较准确率和日志。两次使用同一份代码和数据，但随机种子也变了，不能断言软件升级提高了准确率。','查看图 3 与原始文件','r2.html','怎么证明找对了文件？','图表结果关联一次实验，实验再关联当时用的代码、数据和日志版本。点开日志就能核对数值，下载后还可以对照文件指纹。'),
+('下载权限','审核通过后，谁都能下载吗？','受限文件仍要单独申请。管理员可以限定具体的文件版本、有效天数和下载次数。下面是样例库中的一笔已批准申请。','看申请和审批步骤','guide.html#sharing','怎样避免两个人同时点下载，超过次数限制？','数据库在同一个事务里锁定授权记录、检查剩余次数并计数。操作失败就回滚，下载记录也能查到。')
+] %}
+<nav class="walk-nav" aria-label="案例步骤">
+{% for row in steps %}<a href="#step{{loop.index}}"><b>0{{loop.index}}</b> {{row[0]}}</a>{% endfor %}
+</nav>
+{% for name,title,desc,link,path,question,answer in steps %}
+<section class="stage" id="step{{loop.index}}" {{'hidden' if not loop.first}}>
+  <div class="walk-copy">
+    <small>第 {{loop.index}} 步 / 4　·　{{ ['35 秒','45 秒','60 秒','40 秒'][loop.index0] }}</small>
+    <h1 tabindex="-1">{{title}}</h1>
+    <p>{{desc}}</p>
+    <a class="more" {{'id=run-link' if loop.index==3}} href="{{path}}" target="_blank" rel="noopener">{{link}} ↗</a>
+  </div>
+  <article class="proof">
+  {% if loop.index == 1 %}
+    <small>第 2 次提交　·　作者确认记录</small>
+    <h2>面向科研数据汇交的多版本溯源方法研究</h2>
+    {% for a in authors %}<div class="fact"><span>{{a.person_name}} <small>{{'负责人' if loop.first else '共同作者'}}</small><strong class="ok">✓ 已确认</strong></div>{% endfor %}
+    <a href="round-2.html#b-authors" target="_blank" rel="noopener">核对本轮署名和确认记录 ↗</a>
+  {% elif loop.index == 2 %}
+    {% for review in reviews %}
+    <div class="verdict"><b class="{{'ok' if loop.last}}">第 {{review.round_no}} 次 · {{'通过并保存' if review.status=='ARCHIVED' else '退回修改'}}</b>
+    <p>{{review.comment}}</p></div>
+    {% endfor %}
+    {% for m in changed %}<div class="fact"><span>{{m.name}}</span><strong>第 {{m.old}} 版　→　第 {{m.new}} 版</strong></div>{% endfor %}
+  {% elif loop.index == 3 %}
+    <div class="runs">{% for r in runs %}<button type="button" aria-pressed="{{'true' if loop.last else 'false'}}" data-run="{{loop.index}}">第 {{loop.index}} 次实验 · {{r.run_label}}</button>{% endfor %}</div>
+    {% for r in runs %}<div data-result="{{loop.index}}" {{'hidden' if loop.first}} aria-live="polite">
+    <small>图 3　·　验证准确率</small>
+    <div class="score">{{'%.1f'|format(r.metric_summary.split('，')[0].split()[-1]|float * 100)}}%</div>
+    <div class="fact"><span>随机种子</span><b>{{r.seed}}</b></div>
+    <div class="fact"><span>软件版本</span><b>{{r.software_env.split('; ')[-2:]|join(' · ')}}</b></div>
+    <div class="fact"><span>实验日志</span><a href="files/{{r.storage_key.split('/')[-1]}}" download>{{r.storage_key.split('/')[-1]}} ↓</a></div>
+    <a href="material-2.html" target="_blank" rel="noopener">核对实验原始数据 · 第 1 版 ↗</a>
+    </div>{% endfor %}
+  {% else %}
+    <small>{{grant.name}} 的下载申请　·　样例记录</small>
+    <h2>{{grant.filename}} · 第 {{grant.version_no}} 版</h2>
+    <div class="fact"><span>获批期限</span><b>{{grant.days}} 天</b></div>
+    <div class="fact"><span>已下载</span><b>{{grant.download_count}} / {{grant.max_downloads}} 次</b></div>
+    <div class="ticks">{% for i in range(grant.max_downloads) %}<span class="{{'used' if i<grant.download_count}}"></span>{% endfor %}</div>
+    <p>有效期内还可下载 <b>{{grant.max_downloads-grant.download_count}} 次</b>。到期或用完后需要重新申请。</p>
+    <details class="verify">
+      <summary>第 6 次还能下载吗？查看实测结果</summary>
+      <p>发布时在独立的 PostgreSQL 样例库中调用下载函数。以下是实际返回值，测试后已回滚。</p>
+      {% for a in attempts %}<div class="fact"><span>第 {{a.n}} 次</span><b class="{{'ok' if a.code=='OK'}}">{{a.message}}</b><span>计数 {{a.count}}</span></div>{% endfor %}
+      <code>SELECT * FROM sp_register_download(1);</code>
+    </details>
+  {% endif %}
+  </article>
+  <details class="explain">
+    <summary>数据库怎么做的？　{{question}}</summary>
+    <p>{{answer}}</p>
+    <small>生成本页样例的 PostgreSQL 查询 · 课程数据</small>
+    <pre><code>{{queries[loop.index0]}}</code></pre>
+  </details>
+  <div class="pager">
+    {% if not loop.first %}<a href="#step{{loop.index-1}}">← 上一步</a>{% else %}<span>只读样例 · 不会改变线上数据</span>{% endif %}
+    <a class="btn btn-primary" href="{{'#step'~(loop.index+1) if not loop.last else 'index.html'}}">{{'下一步 · ' ~ steps[loop.index][0] if not loop.last else '登录平台做一次实操'}} →</a>
+  </div>
+</section>
+{% endfor %}
+</main>
+<script>
+const parts = [...document.querySelectorAll('.stage')];
+const tabs = [...document.querySelectorAll('.walk-nav a')];
+function showStep(){
+  const index = Math.max(0, tabs.findIndex(t=>t.hash===location.hash));
+  parts.forEach((p,i)=>{
+    p.hidden=i!==index;
+    tabs[i].setAttribute('aria-current',i===index?'step':'false');
+  });
+  requestAnimationFrame(()=>window.scrollTo(0,0));
+  parts[index].querySelector('h1').focus({preventScroll:true});
+}
+addEventListener('hashchange',showStep);
+showStep();
+document.querySelectorAll('[data-run]').forEach(button=>button.onclick=()=>{
+  document.querySelector('#run-link').href = 'r'+button.dataset.run+'.html';
+  document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+  document.querySelectorAll('[data-result]').forEach(d=>d.hidden=d.dataset.result!==button.dataset.run);
+});
+addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
+  const index=parts.findIndex(p=>!p.hidden);
+  if(e.key==='ArrowRight'&&index<3)location.hash=tabs[index+1].hash;
+  if(e.key==='ArrowLeft'&&index>0)location.hash=tabs[index-1].hash;
+});
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@ from flask import render_template
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app import create_app
+from scripts.case_data import sample
 from scripts.db_setup import run_sql_files, ensure_demo_files
 import psycopg
 from psycopg import sql
@@ -29,13 +30,14 @@ PAGES = {
     "/trace/2": "r2.html",
     "/access/browse": "files.html",
 }
-NAV = [("index.html","登录"), ("archive.html","案例"), ("revisions.html","修订记录"), ("r2.html","实验追溯"),
-       ("files.html","共享材料"), ("guide.html","演示手册")]
+NAV = [("index.html","登录"), ("demo.html","看示例"), ("revisions.html","两次提交"), ("r2.html","查图表来源"),
+       ("files.html","找文件"), ("guide.html","演示手册")]
 
 
 def build(client, db):
     links = dict(PAGES)
     links["/login"] = "index.html"
+    links["/demo"] = "demo.html"
     platform = client.application.config["PLATFORM_URL"]
     expiry = "2027-01-14T00:00:00+08:00" if platform == COURSE_SITE else None
     links["/batches/2/compare/1"] = "revisions.html"
@@ -53,6 +55,9 @@ def build(client, db):
     (OUT / ".nojekyll").touch()
     shutil.copytree(ROOT/"app/static", OUT/"static", dirs_exist_ok=True)
     shutil.copytree(ROOT/"db/demo/p1", OUT/"files", dirs_exist_ok=True)
+    with client.application.test_request_context("/demo"):
+        example = render_template("demo.html", **sample(db))
+        (OUT / "demo.html").write_text(example,encoding="utf8")
     client.post("/login", data={"username":"wangqiang","password":"Demo@2026"})
     for route, name in PAGES.items():
         res = client.get(route)
@@ -77,7 +82,7 @@ def build(client, db):
                 a["href"] = links[url] + sep + anchor
                 if url.endswith("/download"):
                     a["download"] = ""
-        guide_nav = [("index.html","登录平台"),("guide.html","演示手册"),("archive.html","归档案例")]
+        guide_nav = [("index.html","登录平台"),("guide.html","演示手册"),("demo.html","课堂演示")]
         for file, label in (guide_nav if name == "guide.html" else NAV):
             link = doc.new_tag("a", href=file)
             link.string = label
@@ -101,13 +106,20 @@ def build(client, db):
             assert target.startswith("https://") or target == "index.html" or target in PAGES.values() or (OUT/target).is_file(), target
         assert not doc.select("form,input,textarea,select"), route
         (OUT/name).write_text(str(doc),encoding="utf8")
+    for a in BeautifulSoup(example, "html.parser").select("a[href]"):
+        target, _, anchor = a["href"].partition("#")
+        if target and target != "index.html":
+            assert (OUT / target).is_file(), target
+        if anchor:
+            html = (OUT / target).read_text(encoding="utf8") if target else example
+            assert BeautifulSoup(html,"html.parser").find(id=anchor), a["href"]
     with client.application.test_request_context("/login"):
         page = render_template("login.html",static_site=True,platform_url=platform,expiry=expiry)
     form = BeautifulSoup(page,"html.parser").select_one("form")
     assert form["method"] == "post" and form["action"] == (platform + "/login" if platform else "")
     for filename in ("index.html", "login.html"):
         (OUT / filename).write_text(page,encoding="utf8")
-    print(f"Verified {len(PAGES)+2} pages")
+    print(f"Verified {len(PAGES)+3} pages")
 
 
 if __name__ == "__main__":

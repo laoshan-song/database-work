@@ -4,11 +4,16 @@
 {% block page_title %}工作台{% endblock %}
 {% block page_sub %}{{ g.user.name }} · {{ '研究所管理员' if g.user.admin_institutes else ('平台运维' if g.user.is_system_admin else ('论文负责人' if owned else ('共同作者' if projects or todos else '数据使用者'))) }}{% endblock %}
 {% block topbar_meta %}
-{% if g.user.admin_institutes or g.user.is_system_admin %}<a class="btn btn-primary" href="/admin">进入管理</a>
+{% if g.user.admin_institutes or g.user.is_system_admin %}<a class="btn btn-primary" href="/admin">进入审核</a>
 {% elif projects or owned or todos %}<a class="btn btn-primary" href="/papers/new">＋ 新建论文</a>
-{% else %}<a class="btn btn-primary" href="/access/browse">浏览共享材料</a>{% endif %}
+{% else %}<a class="btn btn-primary" href="/access/browse">查找文件</a>{% endif %}
 {% endblock %}
 {% block content %}
+<div class="work-intro">
+  <div><strong>{% if g.user.admin_institutes %}审核论文和下载申请{% elif owned %}提交论文和实验文件{% elif projects or todos %}核对署名和文件{% else %}查找和下载论文数据{% endif %}</strong>
+  <p>{% if g.user.admin_institutes %}先看待办。论文材料不齐可以退回，文件申请可以限制下载次数。{% elif owned %}点论文标题添加作者、论文稿和数据。材料齐了，请所有作者确认，再交给研究所审核。{% elif projects or todos %}打开待办，核对作者顺序和文件版本。有误时请写明原因并提出异议。{% else %}到“找文件”搜索论文。需要申请时写明用途，获批后到“我的下载申请”领取文件。{% endif %}</p></div>
+  <a href="/demo">看完整示例 →</a>
+</div>
 {% set action = {'READY_TO_SUBMIT':'提交审核','RETURNED':'查看退回意见','DISPUTED':'处理异议'} %}
 {% set tasks = owned|selectattr('batch_status','in',action)|list %}
 {% set count = todos|length + tasks|length + admin_batches|length + pending_access|length %}
@@ -45,10 +50,10 @@
       {% if p.batch_status=='PENDING_AUTHORS' %}<div class="byline">已确认 {{ p.confirmed_count }}/{{ p.author_count }} · 等待{{ p.waiting }}确认</div>{% endif %}
     </div>
     {% if p.previous_id and p.batch_status=='ARCHIVED' %}
-    <a href="/batches/{{ p.previous_id }}/compare/{{ p.current_batch_id }}" class="btn btn-outline-primary">查看修订记录</a>
+    <a href="/batches/{{ p.previous_id }}/compare/{{ p.current_batch_id }}" class="btn btn-outline-primary">对比两次提交</a>
     {% elif p.batch_status=='DRAFT' and p.owner_person_id==g.user.person_id %}
-    <a class="btn btn-outline-primary" href="/batches/{{ p.current_batch_id }}">检查并发起确认</a>
-    {% elif p.batch_status=='DRAFT' %}<a href="/papers/{{ p.paper_id }}">继续编辑 →</a>
+    <a class="btn btn-outline-primary" href="/batches/{{ p.current_batch_id }}">核对文件，请作者确认</a>
+    {% elif p.batch_status=='DRAFT' %}<a href="/papers/{{ p.paper_id }}">查看论文 →</a>
     {% elif p.current_batch_id %}
     <a href="/batches/{{ p.current_batch_id }}">{{ '查看归档' if p.batch_status=='ARCHIVED' else '查看进度' }} →</a>
     {% else %}<a href="/papers/{{ p.paper_id }}">整理材料 →</a>{% endif %}
@@ -57,7 +62,7 @@
 </div>
 {% endif %}
 {% if my_requests %}
-<h2 class="group-title">我的材料申请 <a href="/access">全部授权 →</a></h2>
+<h2 class="group-title">我的下载申请 <a href="/access">全部授权 →</a></h2>
 <div class="stream">
 {% for r in my_requests %}
   <article class="entry"><div><h3>{{ r.material_name }} V{{ r.version_no }}</h3><div class="byline">{{ r.title }}</div></div>

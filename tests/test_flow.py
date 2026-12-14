@@ -204,4 +204,4 @@ def test_author_can_view_batch_page_after_archive(client, login):
     login("zhaolei")
     resp = client.get(f"/batches/{BATCH_ID}")
     assert resp.status_code == 200
-    assert "第 1 轮汇交批次" in page(resp)
+    assert "第 1 轮提交详情" in page(resp)

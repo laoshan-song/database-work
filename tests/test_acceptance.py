@@ -156,7 +156,7 @@ def test_new_project_through_forms(client, login, db):
 
 def test_revision_to_trace(client, login):
     login("lina")
-    assert "查看修订记录" in client.get("/").get_data(as_text=True)
+    assert "对比两次提交" in client.get("/").get_data(as_text=True)
     diff = client.get("/batches/2/compare/1").get_data(as_text=True)
     assert "缺少关键软件版本" in diff and "CUDA 12.4" in diff and "/trace/2" in diff
     for result, metric, log in [(1, "92.3%", "run_r1.log"), (2, "92.6%", "run_r2.log")]:
@@ -177,4 +177,6 @@ def test_portal_and_guide(client, login):
     assert 'href="/guide#accounts"' in client.get("/login").get_data(as_text=True)
     login("lina")
     assert "我的工作台" in client.get("/home").get_data(as_text=True)
-    assert "我的论文" in client.get("/").get_data(as_text=True)
+    dashboard = client.get("/").get_data(as_text=True)
+    assert "我的论文" in dashboard and "查图表来源" in dashboard and "找文件" in dashboard
+    assert "提交论文和实验文件" in dashboard and 'href="/demo"' in dashboard

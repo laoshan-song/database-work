@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}实验追溯 · {{ r.run_label }}{% endblock %}
+{% block title %}图表来源 · {{ r.run_label }}{% endblock %}
 {% block page_title %}{{ r.paper_figure_no or r.result_name }} · 运行 {{ r.run_label }}{% endblock %}
 {% block page_sub %}{{ r.paper_title }} · {{ r.task_title }}{% endblock %}
 {% block topbar_meta %}
@@ -36,7 +36,7 @@
     <p>{{ r.conclusion or '' }}</p>
   </section>
   <section class="revision accepted">
-    <h2 class="group-title">复现条件</h2>
+    <h2 class="group-title">当时用的软硬件和参数</h2>
     <p class="byline">软件环境</p><p>{{ r.software_env or '未填写' }}</p>
     <p class="byline">硬件环境</p><p>{{ r.hardware_env or '未填写' }}</p>
     <p class="byline">运行参数</p>
@@ -44,7 +44,7 @@
     <p class="byline mt-3 mb-0">{{ r.started_at|dt }} 至 {{ r.ended_at|dt }}</p>
   </section>
 </div>
-<h2 class="group-title">运行文件 <small>按实际使用的版本列出</small></h2>
+<h2 class="group-title">这次实验用到的文件 <small>按当时的版本列出</small></h2>
 <div class="stream">
 {% for key,label in [('result','结果'),('code','代码'),('data','原始数据'),('config','配置'),('log','运行日志')] %}
   {% set id=r[key+'_version_id'] %}

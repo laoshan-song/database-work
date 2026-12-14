@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}实验追溯{% endblock %}
-{% block page_title %}实验追溯{% endblock %}
-{% block page_sub %}选择结果，查看当时使用的代码、数据、配置和日志。{% endblock %}
+{% block title %}查图表来源{% endblock %}
+{% block page_title %}查图表来源{% endblock %}
+{% block page_sub %}输入论文标题或图号，找到生成这张图时使用的代码和原始数据。{% endblock %}
 
 {% block content %}
 <form method="get" class="searchline">
@@ -16,7 +16,7 @@
     <div><h3><a href="/trace/{{ r.result_id }}">{{ r.paper_figure_no or '实验结果' }} · {{ r.result_name }} V{{ r.result_version_no }}</a></h3>
     <div class="byline">{{ r.paper_title }} · 运行 {{ r.run_label }}</div>
     <div class="byline">{{ r.metric_summary or r.conclusion or r.task_title }}</div></div>
-    <a class="btn btn-outline-primary" href="/trace/{{ r.result_id }}">查看运行详情</a>
+    <a class="btn btn-outline-primary" href="/trace/{{ r.result_id }}">看用了哪些文件</a>
   </article>
 {% else %}{{ m.empty('没有可查看的实验结果。可在论文的「实验」页登记运行和结果。') }}{% endfor %}
 </div>

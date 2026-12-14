@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
-{% block title %}修订记录 · {{ right.title_snapshot }}{% endblock %}
-{% block page_title %}修订记录{% endblock %}
+{% block title %}两次提交对比 · {{ right.title_snapshot }}{% endblock %}
+{% block page_title %}两次提交对比{% endblock %}
 {% block page_sub %}<a href="/papers/{{ right.paper_id }}">{{ right.title_snapshot }}</a>{% endblock %}
 {% block content %}
 <div class="review-grid">
@@ -15,12 +15,12 @@
     {% for r in b.results %}
       <div class="run-note"><strong>{{ r.label }}</strong> · {{ r.metrics or '未登记指标' }}
       <div class="byline">{{ r.env }}</div></div>
-      <a class="btn btn-sm {{ 'btn-primary' if b.batch_id==right.batch_id else 'btn-outline-secondary' }}" href="/trace/{{ r.result_id }}">追溯{{ r.figure or '实验结果' }} · {{ r.label }} →</a>
+      <a class="btn btn-sm {{ 'btn-primary' if b.batch_id==right.batch_id else 'btn-outline-secondary' }}" href="/trace/{{ r.result_id }}">查看{{ r.figure or '实验结果' }} · {{ r.label }} →</a>
     {% endfor %}
   </article>
   {% endfor %}
 </div>
-<h2 class="group-title">材料变更 <small>{{ changes|length }} 项变更，{{ unchanged }} 项沿用原版本</small></h2>
+<h2 class="group-title">哪些文件改了？ <small>{{ changes|length }} 项变更，{{ unchanged }} 项沿用原版本</small></h2>
 <div class="stream">
 {% for name,old,new in changes %}
   <div class="entry">

@@ -14,6 +14,10 @@
 
 ---
 
+## 课堂演示
+
+[四步案例](https://laoshan-song.github.io/database-work/demo.html)可用左右方向键切换。比较两轮审核、切换两次实验后，展开下载次数测试查看 PostgreSQL 返回值。页面在发布时从临时样例库生成，测试在事务中回滚。
+
 ## 两分钟演示
 
 准备 PostgreSQL 17 和依赖后，执行 `python scripts/demo.py`，打开 <http://127.0.0.1:5068/>。用户名 `lina`，密码 `Demo@2026`。工作台 → 查看修订记录 → 追溯图3 · R2 → 切换 R1、R2 → 查看运行日志。

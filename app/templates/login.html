@@ -17,13 +17,14 @@
 </div></header>
 <main class="wrap sign-grid">
   <section>
-    <div class="portal-label">科研数据管理 · SRDP</div>
-    <h1>科研论文原始数据<br>汇交管理平台</h1>
-    <p>集中管理论文、原始数据与实验记录。<br>从作者确认到审核归档，每次修订都可追溯。</p>
-    <div class="sign-flow"><span>整理材料</span><i>→</i><span>作者确认</span><i>→</i><span>审核归档</span><i>→</i><span>授权共享</span></div>
+    <div class="portal-label">科研论文原始数据汇交管理平台</div>
+    <h1>论文里的每张图，<br>都能找到原始数据。</h1>
+    <p>作者把论文、代码和数据一起提交。老师能看到每次修改，其他人需要使用文件时，可以申请下载。</p>
+    <a class="case-start" href="{{ 'demo.html' if static_site else '/demo' }}"><i class="bi bi-play-circle"></i> 看一篇论文如何通过审核 <span>→</span></a>
+    <small class="case-time">4 步看懂 · 无需登录 · 约 3 分钟</small>
   </section>
   <article>
-    <h2>登录工作台</h2>
+    <h2>登录平台</h2>
     {% for category, message in get_flashed_messages(with_categories=true) %}
       <div class="alert alert-{{ category }} py-2" role="alert">{{ message }}</div>
     {% endfor %}
@@ -38,7 +39,7 @@
       <button class="btn btn-primary w-100 py-2 mt-4" type="submit" {% if static_site %}disabled{% endif %}>登录</button>
     </form>
     <p id="signin-note" role="status">{% if static_site %}仅限课程账号，登录后进入云端工作台。{% else %}登录后将回到你访问的页面。{% endif %}</p>
-    <a href="{{ help }}#accounts" target="_blank" rel="noopener">查看账号说明 ↗</a>
+    <a href="{{ help }}#accounts" target="_blank" rel="noopener">查看课程账号 ↗</a>
   </article>
 </main>
 <footer class="wrap portal-footer">科研汇交 · 课程环境，请仅使用模拟资料</footer>
