@@ -6,6 +6,23 @@
 {{ paper.title }}
 {% endblock %}
 
+{% block scripts %}
+<script>
+document.getElementById('copy-hash').addEventListener('click', async function () {
+  const hash = this.previousElementSibling;
+  try {
+    await navigator.clipboard.writeText(hash.textContent);
+    this.textContent = '已复制';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(hash);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    this.textContent = '已选中，请手动复制';
+  }
+});
+</script>
+{% endblock %}
 {% block content %}
 <div class="row g-3">
   <div class="col-12 col-lg-7">
@@ -18,7 +35,8 @@
           <div class="k">版本号</div><div class="v">V{{ mv.version_no }}</div>
           <div class="k">文件名</div><div class="v">{{ mv.original_name }}</div>
           <div class="k">格式 / 大小</div><div class="v">{{ mv.file_format or '—' }} · {{ mv.size_bytes|size }}</div>
-          <div class="k">SHA-256</div><div class="v"><span class="sha">{{ mv.sha256 }}</span></div>
+          <div class="k">SHA-256</div><div class="v"><span class="sha">{{ mv.sha256 }}</span>
+            <button type="button" class="btn btn-sm btn-link p-0" id="copy-hash" aria-live="polite">复制指纹</button></div>
           <div class="k">上传人</div><div class="v">{{ mv.uploader }}</div>
           <div class="k">上传时间</div><div class="v">{{ mv.created_at|dt }}</div>
           <div class="k">变更说明</div><div class="v">{{ mv.change_note or '—' }}</div>

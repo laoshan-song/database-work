@@ -12,9 +12,25 @@
 {% endif %}
 {% endblock %}
 {% block content %}
-<div class="review-grid">
+{% if comparison %}
+<details class="run-compare">
+  <summary><i class="bi bi-layout-split" aria-hidden="true"></i> 对比 {{ alternatives|length }} 次实验 <small>差异项排在前面</small></summary>
+  <div class="table-responsive">
+    <table class="table mb-0" aria-label="同一图表的实验对比">
+      <thead><tr><th scope="col">对比项</th>{% for run in alternatives %}
+        <th scope="col"><a href="/trace/{{ run.result_id }}">{{ run.run_label }} · V{{ run.result_version_no }}</a>{{ '（当前）' if run.result_id==r.result_id }}</th>
+      {% endfor %}</tr></thead>
+      <tbody>{% for label, values, changed in comparison %}
+        <tr class="{{ 'different' if changed }}"><th scope="row">{{ label }}{% if changed %}<small>不同</small>{% endif %}</th>
+        {% for value in values %}<td>{{ value }}</td>{% endfor %}</tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+</details>
+{% endif %}
+<div class="review-grid trace-grid">
   <section>
-    <h2 class="group-title">实验结果</h2>
+    <h2 class="group-title">实验结果 <a href="#run-files">查看实验文件 ↓</a></h2>
     <p>{{ r.metric_summary or '未填写指标' }}</p>
     {% if curve %}
     <figure>
@@ -23,6 +39,8 @@
         <path d="M48 {{ 178-1.5*pct }}H512" stroke="#e3e7ec"/>
         <text x="40" y="{{ 183-1.5*pct }}" text-anchor="end" fill="#626d7d" font-size="13">{{ pct }}%</text>
         {% endfor %}
+        <defs><linearGradient id="shade" x2="0" y2="1"><stop stop-color="#ae3355" stop-opacity=".18"/><stop offset="1" stop-color="#ae3355" stop-opacity="0"/></linearGradient></defs>
+        <polygon fill="url(#shade)" points="48,178 {% for x,y,e,v in curve %}{{ x }},{{ y }} {% endfor %}512,178"/>
         <polyline fill="none" stroke="#91233b" stroke-width="3" points="{% for x,y,e,v in curve %}{{ x }},{{ y }} {% endfor %}"/>
         {% for x,y,e,v in curve %}
         <circle cx="{{ x }}" cy="{{ y }}" r="4" fill="#91233b"><title>第 {{ e }} 轮 · {{ v }}%</title></circle>
@@ -44,7 +62,7 @@
     <p class="byline mt-3 mb-0">{{ r.started_at|dt }} 至 {{ r.ended_at|dt }}</p>
   </section>
 </div>
-<h2 class="group-title">这次实验用到的文件 <small>按当时的版本列出</small></h2>
+<h2 id="run-files" class="group-title">这次实验用到的文件 <small>按当时的版本列出</small></h2>
 <div class="stream">
 {% for key,label in [('result','结果'),('code','代码'),('data','原始数据'),('config','配置'),('log','运行日志')] %}
   {% set id=r[key+'_version_id'] %}
@@ -53,7 +71,7 @@
     <div><strong>{{ label }}</strong> · {{ r[key+'_name'] }} V{{ r[key+'_version_no'] }}
       {% if id in files %}<div class="byline">{{ files[id].original_name }} · SHA-256 {{ files[id].sha256[:12] }}…</div>{% endif %}
     </div>
-    {% if id in files %}<a href="/materials/{{ id }}">查看文件 →</a>{% else %}<span class="byline">未授权</span>{% endif %}
+    {% if id in files %}<a class="file-link" href="/materials/{{ id }}" aria-label="查看{{ label }}文件">查看文件 →</a>{% else %}<span class="byline">未授权</span>{% endif %}
   </div>
   {% endif %}
 {% endfor %}

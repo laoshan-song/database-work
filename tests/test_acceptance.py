@@ -183,3 +183,13 @@ def test_portal_and_guide(client, login):
     dashboard = client.get("/").get_data(as_text=True)
     assert "我的论文" in dashboard and "查图表来源" in dashboard and "找文件" in dashboard
     assert 'href="/demo"' not in dashboard and 'href="/guide"' not in dashboard
+
+
+def test_figure_search_and_comparison(client, login):
+    login("lina")
+    matches = client.get("/trace", query_string={"figure": "图 3"}).get_data(as_text=True)
+    assert '/trace/2' in matches and '/trace/1' in matches and '/trace/3' not in matches
+    detail = client.get("/trace/2").get_data(as_text=True)
+    assert "对比 2 次实验" in detail and "随机种子" in detail
+    assert "<td>42</td>" in detail and "<td>2026</td>" in detail
+    assert "没有匹配" in client.get("/trace?figure=999999").get_data(as_text=True)

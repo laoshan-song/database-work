@@ -227,8 +227,8 @@ def trace():
     sql = ["SELECT * FROM v_result_trace WHERE fn_can_view_material(%s,result_version_id)"]
     params = [g.user["account_id"]]
     if figure:
-        sql.append(" AND paper_figure_no ILIKE %s")
-        params.append(f"%{figure}%")
+        sql.append(" AND regexp_replace(paper_figure_no, '[[:space:]　]+', '', 'g') ILIKE %s")
+        params.append("%" + "".join(figure.split()) + "%")
     if keyword:
         sql.append(" AND (paper_title ILIKE %s OR result_name ILIKE %s OR conclusion ILIKE %s OR metric_summary ILIKE %s)")
         params += [f"%{keyword}%"] * 4
@@ -245,8 +245,9 @@ def trace_detail(result_id):
     if not row:
         abort(404)
     alternatives = query("""
-        SELECT result_id,run_label,result_version_no FROM v_result_trace
-         WHERE task_id=%s AND paper_figure_no IS NOT DISTINCT FROM %s
+        SELECT result_id, run_label, result_version_no, metric_summary,
+               software_env, hardware_env, parameters FROM v_result_trace
+         WHERE task_id=%s AND paper_figure_no = %s
            AND fn_can_view_material(%s,result_version_id) ORDER BY started_at,result_id
     """, (row["task_id"], row["paper_figure_no"], g.user["account_id"]))
     files = query("""
@@ -271,4 +272,18 @@ def trace_detail(result_id):
                          for e,v in zip(epochs,values)]
         except (OSError, ValueError, TypeError, KeyError, RecursionError):
             pass
-    return render_template("experiments/trace_detail.html", r=row, files=files, curve=curve, alternatives=alternatives)
+    comparison = []
+    if len(alternatives) > 1 and row["paper_figure_no"]:
+        for key, label in [("metric_summary", "实验指标"), ("software_env", "软件环境"),
+                           ("hardware_env", "硬件环境")]:
+            values = [item[key] or "—" for item in alternatives]
+            comparison.append((label, values, len(set(values)) > 1))
+        keys = sorted({k for item in alternatives for k in item["parameters"]})
+        labels = {"seed": "随机种子", "lr": "学习率", "epochs": "训练轮数", "batch_size": "批大小"}
+        for key in keys:
+            values = [json.dumps(item["parameters"][key], ensure_ascii=False, sort_keys=True)
+                      if key in item["parameters"] else "—" for item in alternatives]
+            comparison.append((labels.get(key, key), values, len(set(values)) > 1))
+        comparison.sort(key=lambda field: not field[2])
+    return render_template("experiments/trace_detail.html", r=row, files=files, curve=curve,
+                           alternatives=alternatives, comparison=comparison)

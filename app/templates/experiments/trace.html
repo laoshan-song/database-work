@@ -2,22 +2,24 @@
 {% import "macros.html" as m %}
 {% block title %}查图表来源{% endblock %}
 {% block page_title %}查图表来源{% endblock %}
-{% block page_sub %}{% endblock %}
+{% block page_sub %}从图表找到当时的代码、数据和运行日志{% endblock %}
 
 {% block content %}
-<form method="get" class="searchline">
+<form method="get" class="searchline figure-search">
   <input class="form-control" name="keyword" value="{{ keyword }}" aria-label="检索结果" placeholder="搜索论文、结果或指标">
-  <input class="form-control" style="max-width:100px" name="figure" value="{{ figure }}" aria-label="图表编号" placeholder="图表编号">
+  <input class="form-control"  name="figure" value="{{ figure }}" aria-label="图表编号" placeholder="图表编号，如图 3">
   <button class="btn btn-primary">搜索</button>
+  {% if keyword or figure %}<a class="btn btn-link" href="/trace">清空</a>{% endif %}
 </form>
+<h2 class="group-title">实验结果 <small>{{ rows|length }} 条 · 最近运行在前</small></h2>
 <div class="stream">
 {% for r in rows %}
   <article class="entry">
     <div><h3><a href="/trace/{{ r.result_id }}">{{ r.paper_figure_no or '实验结果' }} · {{ r.result_name }} V{{ r.result_version_no }}</a></h3>
     <div class="byline">{{ r.paper_title }} · 运行 {{ r.run_label }}</div>
     <div class="byline">{{ r.metric_summary or r.conclusion or r.task_title }}</div></div>
-    <a class="btn btn-outline-primary" href="/trace/{{ r.result_id }}">看用了哪些文件</a>
+    <a class="btn btn-outline-primary" href="/trace/{{ r.result_id }}">查看实验 →</a>
   </article>
-{% else %}{{ m.empty('没有可查看的实验结果。可在论文的「实验」页登记运行和结果。') }}{% endfor %}
+{% else %}{% if keyword or figure %}<p>没有匹配的结果。<a href="/trace">查看全部实验</a></p>{% else %}{{ m.empty('没有可查看的实验结果。可在论文的「实验」页登记运行和结果。') }}{% endif %}{% endfor %}
 </div>
 {% endblock %}
