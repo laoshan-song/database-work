@@ -8,6 +8,7 @@ services:
   - type: web
     name: srdp-platform-2026
     runtime: python
+    branch: master
     plan: free
     buildCommand: pip install -r requirements-prod.txt
     startCommand: python scripts/bootstrap_db.py && gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120

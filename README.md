@@ -2,13 +2,13 @@
 
 面向科研团队与研究所的论文原始数据汇交系统。以“汇交批次”为核心，把论文稿、代码、原始数据、配置、日志、结果等材料固化为不可篡改的快照，经全部作者确认、研究所审核后归档；归档材料可通过“申请—审批—限时/限次授权”受控共享。
 
-> [GitHub Pages 在线演示](https://laoshan-song.github.io/database-work/) 可查看两轮审核、实验曲线、历史版本和模拟附件。
-> Pages 为只读版。登录、上传、审核和授权写入需要启动 Flask 与 PostgreSQL。每次推送 master 时，Actions 在临时 PostgreSQL 17 实例中执行 scripts/build_pages.py，生成并校验 public 下的页面，再发布到 gh-pages。手动构建时需额外安装 beautifulsoup4。
+> [GitHub Pages 在线演示](https://laoshan-song.github.io/database-work/) 和[演示手册](https://laoshan-song.github.io/database-work/guide.html)可查看两轮审核、实验曲线、历史版本和模拟附件。
+> Pages 为只读版。登录、上传、审核和授权写入需要启动 Flask 与 PostgreSQL。每次推送 master 时，Actions 在临时 PostgreSQL 17 实例中执行 scripts/build_pages.py，生成并校验 public 下的页面，再发布到 gh-pages。手动构建时需额外安装 beautifulsoup4。部署完整服务后，将 GitHub Actions 仓库变量 `PLATFORM_URL` 设为服务的 HTTPS 根地址，重新运行 Pages 构建即可显示登录入口。
 
 - 数据库：PostgreSQL 17
 - 后端：Python 3.11+ / Flask 3.1 / psycopg 3
 - 前端：Bootstrap 5（本地静态资源）
-- 测试：pytest，39 项全部通过
+- 测试：pytest，40 项
 
 完整设计说明、E-R 图、数据字典、执行计划实测数据见 **[docs/项目报告.md](docs/项目报告.md)**。
 

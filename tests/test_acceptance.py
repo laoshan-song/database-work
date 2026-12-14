@@ -164,3 +164,15 @@ def test_revision_to_trace(client, login):
         assert metric in page and log in page and "/trace/1" in page and "/trace/2" in page
     login("sunhao")
     assert client.get("/trace/2").status_code == 404
+
+
+def test_portal_and_guide(client, login):
+    for path in ("/", "/home"):
+        page = client.get(path).get_data(as_text=True)
+        assert 'href="/login"' in page and 'href="/guide"' in page
+    guide = client.get("/guide").get_data(as_text=True)
+    assert "lina" in guide and 'href="/trace/2"' in guide
+    assert 'href="/guide#accounts"' in client.get("/login").get_data(as_text=True)
+    login("lina")
+    assert "我的工作台" in client.get("/home").get_data(as_text=True)
+    assert "我的论文" in client.get("/").get_data(as_text=True)

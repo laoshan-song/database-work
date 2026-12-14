@@ -1,4 +1,4 @@
-from flask import Blueprint, g, redirect, render_template, request, url_for
+from flask import Blueprint, current_app, g, redirect, render_template, request, url_for
 
 from ..db import execute, query, query_one, scalar
 from ..security import login_required
@@ -6,9 +6,25 @@ from ..security import login_required
 bp = Blueprint("main", __name__)
 
 
+@bp.get("/home")
+def home():
+    return render_template("portal.html", guide=False, **portal_options())
+
+
+@bp.get("/guide")
+def guide():
+    return render_template("portal.html", guide=True, **portal_options())
+
+
+def portal_options():
+    return {"static_site": current_app.config.get("PAGES_EXPORT", False),
+            "platform_url": current_app.config.get("PLATFORM_URL", "")}
+
+
 @bp.route("/")
-@login_required
 def dashboard():
+    if not g.user:
+        return home()
     person_id = g.user["person_id"]
     account_id = g.user["account_id"]
 

@@ -17,7 +17,9 @@ from psycopg import sql
 
 OUT = ROOT / "public"
 PAGES = {
-    "/batches/1/compare/2": "index.html",
+    "/home": "index.html",
+    "/guide": "guide.html",
+    "/batches/1/compare/2": "revisions.html",
     "/papers/1": "paper.html",
     "/batches/1": "round-1.html",
     "/batches/2": "round-2.html",
@@ -25,12 +27,13 @@ PAGES = {
     "/trace/2": "r2.html",
     "/access/browse": "files.html",
 }
-NAV = [("index.html","修订记录"),("paper.html","论文档案"),("r2.html","实验追溯"),("files.html","共享材料")]
+NAV = [("index.html","首页"), ("revisions.html","修订记录"), ("r2.html","实验追溯"),
+       ("files.html","共享材料"), ("guide.html","演示手册")]
 
 
 def build(client, db):
     links = dict(PAGES)
-    links["/batches/2/compare/1"] = "index.html"
+    links["/batches/2/compare/1"] = "revisions.html"
     links["/experiments/1"] = "r2.html"
     links["/trace"] = "r2.html"
     for family, table, column in [("materials","material_version","material_version_id"),
@@ -50,19 +53,19 @@ def build(client, db):
         res = client.get(route)
         assert res.status_code == 200, route
         doc = BeautifulSoup(res.data.decode(), "html.parser")
-        for node in doc.select(".profile, .subnav, form, a[href^='/persons/']"):
+        for node in doc.select(".profile, body:not(.portal) .subnav, form, a[href^='/persons/']"):
             if node.name == "a":
                 node.unwrap()
             else:
                 node.decompose()
-        doc.select_one(".wordmark")["href"] = "/batches/1/compare/2"
+        doc.select_one(".wordmark")["href"] = "/home"
         nav = doc.select_one("nav")
         nav.clear()
         if name == "files.html":
             doc.select_one(".page-sub").string = "课程模拟文件，可直接查看或下载归档版本。"
         for a in doc.select("a[href]"):
             url, sep, anchor = a["href"].partition("#")
-            if url:
+            if url and not url.startswith("https://"):
                 assert url in links, (route, url)
                 a["href"] = links[url] + sep + anchor
                 if url.endswith("/download"):
@@ -74,14 +77,23 @@ def build(client, db):
                 link["aria-current"] = "page"
             nav.append(link)
         badge = doc.new_tag("span", attrs={"class":"profile small text-muted"})
-        badge.string = "课程样例 · 只读"
+        if client.application.config["PLATFORM_URL"]:
+            login = doc.new_tag("a", href=client.application.config["PLATFORM_URL"]+"/login",
+                                attrs={"class": "btn btn-sm btn-primary"})
+            login.string = "登录平台"
+            badge.append(login)
+        else:
+            badge.string = "课程样例 · 只读"
         nav.insert_after(badge)
         for tag, attr in [("link","href"),("script","src")]:
             for node in doc.select(f"{tag}[{attr}]"):
                 node[attr] = node[attr].lstrip("/")
         for node in doc.select("a[href],link[href],script[src]"):
             target = node.get("href", node.get("src")).split("#")[0]
-            assert target in PAGES.values() or (OUT/target).is_file(), target
+            if not target:
+                assert doc.find(id=node["href"][1:]), node["href"]
+                continue
+            assert target.startswith("https://") or target in PAGES.values() or (OUT/target).is_file(), target
         assert not doc.select("form,input,textarea,select"), route
         (OUT/name).write_text(str(doc),encoding="utf8")
     print(f"Verified {len(PAGES)} pages")
@@ -102,6 +114,10 @@ if __name__ == "__main__":
                     app = create_app()
                     app.config.update(TESTING=True, UPLOAD_DIR=Path(directory),
                                       DATABASE_URL=db.info.dsn, SEARCH_PATH="srdp,public")
+                    platform = os.environ.get("PLATFORM_URL", "").rstrip("/")
+                    if platform and not platform.startswith("https://"):
+                        raise ValueError("PLATFORM_URL must use HTTPS")
+                    app.config.update(PAGES_EXPORT=True, PLATFORM_URL=platform)
                     build(app.test_client(),db)
         finally:
             admin.execute(sql.SQL("DROP DATABASE {}").format(ident))

@@ -12,7 +12,7 @@
 {% set ep = request.endpoint or '' %}
 <header class="mast">
   <div class="wrap mast-row">
-    <a class="wordmark" href="/"><i class="bi bi-journals"></i> 科研汇交</a>
+    <a class="wordmark" href="/home"><i class="bi bi-journals"></i> 科研汇交</a>
     <nav class="primary-nav" aria-label="主导航">
       {% for link,name,active in [
         ('/', '工作台', ep=='main.dashboard'),
@@ -31,6 +31,7 @@
       </button>
       <div class="dropdown-menu dropdown-menu-end">
         <div class="dropdown-header">{{ g.user.email }}</div>
+        <a class="dropdown-item" href="/guide">演示手册</a>
         <a class="dropdown-item" href="/institutes">研究所与人员</a>
         <a class="dropdown-item" href="/access">我的申请与授权</a>
         <hr class="dropdown-divider">
