@@ -8,8 +8,7 @@ bp = Blueprint("main", __name__)
 
 @bp.get("/demo")
 def example():
-    # Keep the public example separate from real submissions and permissions.
-    return redirect("https://laoshan-song.github.io/database-work/demo.html")
+    return render_template("demo.html", static_site=False)
 
 
 @bp.get("/home")

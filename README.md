@@ -16,7 +16,7 @@
 
 ## 课堂演示
 
-[四步案例](https://laoshan-song.github.io/database-work/demo.html)可用左右方向键切换。比较两轮审核、切换两次实验后，展开下载次数测试查看 PostgreSQL 返回值。页面在发布时从临时样例库生成，测试在事务中回滚。
+[分屏演示](https://laoshan-song.github.io/database-work/demo.html)左侧提供六步操作与讲稿，右侧加载可交互的只读样例。点“下一步”自动定位页面，点“收起讲解”展示全宽平台。最后一步可展开下载次数测试查看 PostgreSQL 返回值。本机运行 `python scripts/demo.py` 后打开 <http://127.0.0.1:5068/demo> 进行真实操作，数据会保存到课堂库。页面在发布时从临时样例库生成，测试在事务中回滚。
 
 ## 两分钟演示
 

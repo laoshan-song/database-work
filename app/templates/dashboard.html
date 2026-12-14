@@ -9,11 +9,6 @@
 {% else %}<a class="btn btn-primary" href="/access/browse">查找文件</a>{% endif %}
 {% endblock %}
 {% block content %}
-<div class="work-intro">
-  <div><strong>{% if g.user.admin_institutes %}审核论文和下载申请{% elif owned %}提交论文和实验文件{% elif projects or todos %}核对署名和文件{% else %}查找和下载论文数据{% endif %}</strong>
-  <p>{% if g.user.admin_institutes %}先看待办。论文材料不齐可以退回，文件申请可以限制下载次数。{% elif owned %}点论文标题添加作者、论文稿和数据。材料齐了，请所有作者确认，再交给研究所审核。{% elif projects or todos %}打开待办，核对作者顺序和文件版本。有误时请写明原因并提出异议。{% else %}到“找文件”搜索论文。需要申请时写明用途，获批后到“我的下载申请”领取文件。{% endif %}</p></div>
-  <a href="/demo">看完整示例 →</a>
-</div>
 {% set action = {'READY_TO_SUBMIT':'提交审核','RETURNED':'查看退回意见','DISPUTED':'处理异议'} %}
 {% set tasks = owned|selectattr('batch_status','in',action)|list %}
 {% set count = todos|length + tasks|length + admin_batches|length + pending_access|length %}

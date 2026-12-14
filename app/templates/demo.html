@@ -2,109 +2,103 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一篇论文如何通过审核 · 科研汇交</title>
-<link href="static/css/bootstrap.min.css" rel="stylesheet">
-<link href="static/css/app.css" rel="stylesheet">
+<title>分屏演示 · 论文与实验数据</title>
+<link rel="stylesheet" href="{{'static' if static_site else '/static'}}/css/presenter.css">
 </head>
-<body class="walk">
-<header class="mast"><div class="wrap mast-row">
-<a class="wordmark" href="index.html">科研汇交</a>
-<span>数据库系统概论　/　课堂案例</span>
-<a href="guide.html" class="ms-auto">图文手册</a><a href="index.html">登录平台</a>
-</div></header>
-<main class="wrap">
+<body>
 {% set steps = [
-('作者确认','谁提交了这篇论文？','李娜提交了论文、代码和实验数据。其他作者要核对署名和文件，全部确认后，负责人才能正式送审。','打开论文和文件','paper.html','为什么要存每位作者的确认？','同一篇论文可能修改多次。每次提交都保存当时的作者名单和确认记录，上一轮的同意不能代替这一轮。'),
-('审核修改','为什么第一次没通过？','只给代码还不够。第一次提交没写清运行软件的版本，别人很难重做实验。第二次补齐后，研究所才同意保存这份成果。','打开两次提交的对比','revisions.html','旧文件会被覆盖吗？','一篇论文对应多轮提交。每一轮都引用当时的文件版本，补交新版后仍能打开旧稿和退回意见。'),
-('图表来源','图 3 的 92.6% 来自哪次实验？','切换两次实验，比较准确率和日志。两次使用同一份代码和数据，但随机种子也变了，不能断言软件升级提高了准确率。','查看图 3 与原始文件','r2.html','怎么证明找对了文件？','图表结果关联一次实验，实验再关联当时用的代码、数据和日志版本。点开日志就能核对数值，下载后还可以对照文件指纹。'),
-('下载权限','审核通过后，谁都能下载吗？','受限文件仍要单独申请。管理员可以限定具体的文件版本、有效天数和下载次数。下面是样例库中的一笔已批准申请。','看申请和审批步骤','guide.html#sharing','怎样避免两个人同时点下载，超过次数限制？','数据库在同一个事务里锁定授权记录、检查剩余次数并计数。操作失败就回滚，下载记录也能查到。')
+('论文与文件','这篇论文交了什么？','paper.html','/papers/1','在右边点「材料」，再点「论文稿」，看同一篇论文下的文件和两版稿件。','老师，如果论文里的图改过一次，怎么知道它用的是哪份数据？我们把论文、代码和原始数据放在一起，每次修改都保留旧版本。','一篇论文有多份材料，每份材料可以有多个版本。文件和论文靠编号关联。',none),
+('作者确认','谁同意提交这些文件？','round-2.html','/batches/2','点「作者」看四位作者，再点「确认历史」，查看每个人的确认记录。','李娜负责提交，另外三位作者也要核对。作者都同意后，负责人才能送审。修改后要重新确认。','数据库为每轮提交分别保存作者名单和确认记录。旧轮次的确认不计入新一轮。',0),
+('退回与修改','为什么第二次才通过？','revisions.html','/batches/1/compare/2','先读第 1 轮退回意见，再看第 2 轮。向下滚动，找「运行环境说明」的两个版本。','第一版没说明关键软件的版本，别人很难重复实验。第二版补上了 CUDA 12.4 和驱动版本。审核通过后，第一版仍能打开。','两轮提交各自引用当时的文件版本。新版不会覆盖旧版，审核意见也留在原来那一轮。',1),
+('对比实验','图 3 的 92.6% 从哪里来？','r2.html','/trace/2','点右上角「R1 · V1」，看准确率，再切回「R2 · V2」。向下找运行日志。','第一次是 92.3%，第二次是 92.6%。随机种子也变了，所以不能说是软件升级带来了这 0.3 个百分点的变化。','图表结果关联具体实验。实验记录同时指向当时使用的代码、原始数据、配置和日志版本。',2),
+('核对原件','怎样拿到当时的文件？','material-2.html','/materials/2','看文件名、版本和 SHA-256。点击下载，打开 raw_data.csv。','这里就是图 3 用过的原始数据。即使文件改了名字，也可以重新计算文件指纹，核对内容是否相同。','数据库把文件内容的指纹与版本一起保存。下载的是关联到这次实验的版本。',none),
+('下载权限','别人也能随便下载吗？','grants.html','/access','展开「实验原始数据 V1」下面的「申请记录」，指出批准期限和已下载次数。','其他人要先申请。比如孙浩获批 7 天内下载 5 次，超过期限或用完次数就不能再下。我们既能查到每张图的来源，也能控制谁可以用这份数据。','下载时，数据库在一个事务里锁定授权记录，检查期限和剩余次数，计数并写入访问日志。',3)
 ] %}
-<nav class="walk-nav" aria-label="案例步骤">
-{% for row in steps %}<a href="#step{{loop.index}}"><b>0{{loop.index}}</b> {{row[0]}}</a>{% endfor %}
-</nav>
-{% for name,title,desc,link,path,question,answer in steps %}
-<section class="stage" id="step{{loop.index}}" {{'hidden' if not loop.first}}>
-  <div class="walk-copy">
-    <small>第 {{loop.index}} 步 / 4　·　{{ ['35 秒','45 秒','60 秒','40 秒'][loop.index0] }}</small>
-    <h1 tabindex="-1">{{title}}</h1>
-    <p>{{desc}}</p>
-    <a class="more" {{'id=run-link' if loop.index==3}} href="{{path}}" target="_blank" rel="noopener">{{link}} ↗</a>
-  </div>
-  <article class="proof">
-  {% if loop.index == 1 %}
-    <small>第 2 次提交　·　作者确认记录</small>
-    <h2>面向科研数据汇交的多版本溯源方法研究</h2>
-    {% for a in authors %}<div class="fact"><span>{{a.person_name}} <small>{{'负责人' if loop.first else '共同作者'}}</small><strong class="ok">✓ 已确认</strong></div>{% endfor %}
-    <a href="round-2.html#b-authors" target="_blank" rel="noopener">核对本轮署名和确认记录 ↗</a>
-  {% elif loop.index == 2 %}
-    {% for review in reviews %}
-    <div class="verdict"><b class="{{'ok' if loop.last}}">第 {{review.round_no}} 次 · {{'通过并保存' if review.status=='ARCHIVED' else '退回修改'}}</b>
-    <p>{{review.comment}}</p></div>
-    {% endfor %}
-    {% for m in changed %}<div class="fact"><span>{{m.name}}</span><strong>第 {{m.old}} 版　→　第 {{m.new}} 版</strong></div>{% endfor %}
-  {% elif loop.index == 3 %}
-    <div class="runs">{% for r in runs %}<button type="button" aria-pressed="{{'true' if loop.last else 'false'}}" data-run="{{loop.index}}">第 {{loop.index}} 次实验 · {{r.run_label}}</button>{% endfor %}</div>
-    {% for r in runs %}<div data-result="{{loop.index}}" {{'hidden' if loop.first}} aria-live="polite">
-    <small>图 3　·　验证准确率</small>
-    <div class="score">{{'%.1f'|format(r.metric_summary.split('，')[0].split()[-1]|float * 100)}}%</div>
-    <div class="fact"><span>随机种子</span><b>{{r.seed}}</b></div>
-    <div class="fact"><span>软件版本</span><b>{{r.software_env.split('; ')[-2:]|join(' · ')}}</b></div>
-    <div class="fact"><span>实验日志</span><a href="files/{{r.storage_key.split('/')[-1]}}" download>{{r.storage_key.split('/')[-1]}} ↓</a></div>
-    <a href="material-2.html" target="_blank" rel="noopener">核对实验原始数据 · 第 1 版 ↗</a>
-    </div>{% endfor %}
-  {% else %}
-    <small>{{grant.name}} 的下载申请　·　样例记录</small>
-    <h2>{{grant.filename}} · 第 {{grant.version_no}} 版</h2>
-    <div class="fact"><span>获批期限</span><b>{{grant.days}} 天</b></div>
-    <div class="fact"><span>已下载</span><b>{{grant.download_count}} / {{grant.max_downloads}} 次</b></div>
-    <div class="ticks">{% for i in range(grant.max_downloads) %}<span class="{{'used' if i<grant.download_count}}"></span>{% endfor %}</div>
-    <p>有效期内还可下载 <b>{{grant.max_downloads-grant.download_count}} 次</b>。到期或用完后需要重新申请。</p>
-    <details class="verify">
-      <summary>第 6 次还能下载吗？查看实测结果</summary>
-      <p>发布时在独立的 PostgreSQL 样例库中调用下载函数。以下是实际返回值，测试后已回滚。</p>
-      {% for a in attempts %}<div class="fact"><span>第 {{a.n}} 次</span><b class="{{'ok' if a.code=='OK'}}">{{a.message}}</b><span>计数 {{a.count}}</span></div>{% endfor %}
-      <code>SELECT * FROM sp_register_download(1);</code>
+<aside id="notes">
+  <header><b>课堂演示</b><a target="_blank" rel="noopener" href="{{'guide.html' if static_site else '/guide'}}">图文手册 ↗</a></header>
+  <div class="rail" aria-label="跳转步骤">{% for step in steps %}<a href="#step{{loop.index}}" title="{{step[0]}}" aria-label="第 {{loop.index}} 步 {{step[0]}}">{{loop.index}}</a>{% endfor %}</div>
+  <div id="scroll">
+  {% for name,title,file,path,action,speech,rule,q in steps %}
+  <section id="step{{loop.index}}" data-target="{{file if static_site else path}}" {{'hidden' if not loop.first}}>
+    <small>{{'%02d'|format(loop.index)}} / 06　{{name}} · {{[40,40,55,55,40,70][loop.index0]}} 秒</small>
+    <h1>{{title}}</h1>
+    {% if not static_site and (loop.first or loop.last) %}
+    <div class="identity">{{'请用负责人 lina 登录。已登录时直接操作。' if loop.first else '切换为 sunhao。点右上角姓名退出，重新登录后点下方“回到本步”。'}} 密码 <code>Demo@2026</code></div>
+    {% endif %}
+    <h2>操作</h2><p>{{action}}</p>
+    <h2>讲解</h2><p>{{speech}}</p>
+    <details><summary>老师追问时 · 数据库实现</summary><p>{{rule}}</p>
+    {% if static_site and q is not none %}
+    <button type="button" data-sql="{{q}}">查看样例查询 ↗</button>
+    {% endif %}
     </details>
-  {% endif %}
-  </article>
-  <details class="explain">
-    <summary>数据库怎么做的？　{{question}}</summary>
-    <p>{{answer}}</p>
-    <small>生成本页样例的 PostgreSQL 查询 · 课程数据</small>
-    <pre><code>{{queries[loop.index0]}}</code></pre>
-  </details>
-  <div class="pager">
-    {% if not loop.first %}<a href="#step{{loop.index-1}}">← 上一步</a>{% else %}<span>只读样例 · 不会改变线上数据</span>{% endif %}
-    <a class="btn btn-primary" href="{{'#step'~(loop.index+1) if not loop.last else 'index.html'}}">{{'下一步 · ' ~ steps[loop.index][0] if not loop.last else '登录平台做一次实操'}} →</a>
+    {% if loop.last and static_site %}<details>
+      <summary>第 6 次下载会怎样？</summary>
+      <p>发布时在独立 PostgreSQL 库中实测。初始计数为 1，测试结束后已回滚。</p>
+      {% for a in attempts %}<div class="attempt"><span>第 {{a.n}} 次</span><b>{{a.message}}</b><span>{{a.count}} / 5</span></div>{% endfor %}
+    </details>{% endif %}
+  </section>
+  {% endfor %}
   </div>
-</section>
-{% endfor %}
+  <div class="controls"><button id="back">上一步</button><button id="next">下一步 →</button></div>
+</aside>
+<main>
+  <div class="tools"><button id="hide" aria-expanded="true" aria-controls="notes">收起讲解</button>
+    <span>{{'样例库 · 只读' if static_site else '实操 · 操作会保存'}}</span>
+    <button id="restore">回到本步</button>
+    <a id="pop" target="_blank" rel="noopener">单独打开 ↗</a>
+  </div>
+  <iframe title="论文与实验数据平台" name="system"></iframe>
 </main>
+{% if static_site %}
+<dialog><form method="dialog"><button>关闭 ×</button></form><h2>本步使用的 PostgreSQL 查询</h2>
+{% for query in queries %}<pre hidden>{{query}}</pre>{% endfor %}</dialog>
+{% endif %}
 <script>
-const parts = [...document.querySelectorAll('.stage')];
-const tabs = [...document.querySelectorAll('.walk-nav a')];
-function showStep(){
-  const index = Math.max(0, tabs.findIndex(t=>t.hash===location.hash));
-  parts.forEach((p,i)=>{
-    p.hidden=i!==index;
-    tabs[i].setAttribute('aria-current',i===index?'step':'false');
-  });
-  requestAnimationFrame(()=>window.scrollTo(0,0));
-  parts[index].querySelector('h1').focus({preventScroll:true});
+const one = s=>document.querySelector(s);
+const steps = [...document.querySelectorAll('section')];
+const nav = [...document.querySelectorAll('.rail a')];
+let current=0;
+function restore(){
+  const url=steps[current].dataset.target;
+  one('iframe').src=url;
+  one('#pop').href=url;
 }
-addEventListener('hashchange',showStep);
-showStep();
-document.querySelectorAll('[data-run]').forEach(button=>button.onclick=()=>{
-  document.querySelector('#run-link').href = 'r'+button.dataset.run+'.html';
-  document.querySelectorAll('[data-run]').forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
-  document.querySelectorAll('[data-result]').forEach(d=>d.hidden=d.dataset.result!==button.dataset.run);
+function show(){
+  current=Math.max(0,steps.findIndex(s=>'#'+s.id===location.hash));
+  steps.forEach((s,i)=>{
+    s.hidden=i!==current;
+    nav[i].setAttribute('aria-current',i===current?'step':'false');
+  });
+  one('#scroll').scrollTop=0;
+  one('#back').disabled=current===0;
+  one('#next').textContent=current===steps.length-1?'重新演示 ↺':'下一步 →';
+  restore();
+}
+function move(n){
+  history.replaceState(null,'','#'+steps[n].id);
+  show();
+}
+nav.forEach((a,i)=>a.onclick=e=>{e.preventDefault();move(i)});
+one('#back').onclick=()=>move(Math.max(0,current-1));
+one('#next').onclick=()=>move((current+1)%steps.length);
+one('#restore').onclick=restore;
+one('#hide').onclick=()=>{
+  let hidden=document.body.classList.toggle('collapsed');
+  one('#hide').textContent=hidden?'展开讲解':'收起讲解';
+  one('#hide').setAttribute('aria-expanded',String(!hidden));
+};
+document.querySelectorAll('[data-sql]').forEach(btn=>btn.onclick=()=>{
+  document.querySelectorAll('pre').forEach((pre,i)=>pre.hidden=i!==Number(btn.dataset.sql));
+  one('dialog').showModal();
 });
+addEventListener('hashchange',show);
 addEventListener('keydown',e=>{
-  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return;
-  const index=parts.findIndex(p=>!p.hidden);
-  if(e.key==='ArrowRight'&&index<3)location.hash=tabs[index+1].hash;
-  if(e.key==='ArrowLeft'&&index>0)location.hash=tabs[index-1].hash;
+  if(e.altKey||e.ctrlKey||e.metaKey||document.querySelector('dialog[open]'))return;
+  if(e.key==='ArrowRight'&&current<steps.length-1)move(current+1);
+  if(e.key==='ArrowLeft'&&current>0)move(current-1);
 });
+show();
 </script>
 </body>
 </html>

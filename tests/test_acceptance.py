@@ -169,14 +169,17 @@ def test_revision_to_trace(client, login):
 def test_portal_and_guide(client, login):
     for path in ("/", "/home"):
         page = client.get(path).get_data(as_text=True)
-        assert 'href="/login"' in page and 'href="/guide"' in page
+        assert 'href="/login"' in page and 'href="/guide"' not in page
     guide = client.get("/guide").get_data(as_text=True)
     assert "lina" in guide and 'href="/trace/2"' in guide
     assert guide.count("<figure>") == 12
     assert client.get("/static/manual/desk.webp").status_code == 200
-    assert 'href="/guide#accounts"' in client.get("/login").get_data(as_text=True)
+    signin = client.get("/login").get_data(as_text=True)
+    assert "课程账号" not in signin and "/guide" not in signin and "/demo" not in signin
+    case = client.get("/demo").get_data(as_text=True)
+    assert "<iframe" in case and "操作" in case and "讲解" in case
     login("lina")
     assert "我的工作台" in client.get("/home").get_data(as_text=True)
     dashboard = client.get("/").get_data(as_text=True)
     assert "我的论文" in dashboard and "查图表来源" in dashboard and "找文件" in dashboard
-    assert "提交论文和实验文件" in dashboard and 'href="/demo"' in dashboard
+    assert 'href="/demo"' not in dashboard and 'href="/guide"' not in dashboard

@@ -35,7 +35,7 @@
 <p class="byline">第 {{ open_batch.round_no }} 轮 · {{ m.batch_badge(open_batch.status) }} · 已确认 {{ open_batch.confirmed_count }}/{{ open_batch.author_count }}</p>
 {% elif archived_batch %}
 <p class="byline">第 {{ archived_batch.round_no }} 轮已归档 · <a href="/batches/{{ archived_batch.batch_id }}">查看归档记录</a>
-{% if batches|length>1 %} · <a href="/batches/{{ batches[1].batch_id }}/compare/{{ batches[0].batch_id }}">查看修订记录</a>{% endif %}</p>
+{% if batches|length>1 %} · <a href="/batches/{{ batches[1].batch_id }}/compare/{{ batches[0].batch_id }}">对比两次提交</a>{% endif %}</p>
 {% endif %}
 <details class="mb-3"><summary>摘要与投稿信息</summary>
     <div class="detail-grid">

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>登录 · 科研论文原始数据汇交管理平台</title>
   {% set prefix = 'static' if static_site else '/static' %}
-  {% set help = 'guide.html' if static_site else '/guide' %}
+
   <link rel="stylesheet" href="{{ prefix }}/css/bootstrap.min.css">
   <link rel="stylesheet" href="{{ prefix }}/css/bootstrap-icons.css">
   <link rel="stylesheet" href="{{ prefix }}/css/app.css">
@@ -13,15 +13,12 @@
 <body class="sign">
 <header class="mast"><div class="wrap mast-row">
   <a class="wordmark" href="{{ 'index.html' if static_site else '/home' }}"><i class="bi bi-journals"></i>科研汇交</a>
-  <a class="ms-auto" href="{{ help }}" target="_blank" rel="noopener">使用指南 ↗</a>
 </div></header>
 <main class="wrap sign-grid">
   <section>
     <div class="portal-label">科研论文原始数据汇交管理平台</div>
-    <h1>论文里的每张图，<br>都能找到原始数据。</h1>
-    <p>作者把论文、代码和数据一起提交。老师能看到每次修改，其他人需要使用文件时，可以申请下载。</p>
-    <a class="case-start" href="{{ 'demo.html' if static_site else '/demo' }}"><i class="bi bi-play-circle"></i> 看一篇论文如何通过审核 <span>→</span></a>
-    <small class="case-time">4 步看懂 · 无需登录 · 约 3 分钟</small>
+    <h1>论文与实验数据<br>统一管理</h1>
+    <p>提交论文和原始数据，查看审核进度，按图表查找实验文件。</p>
   </section>
   <article>
     <h2>登录平台</h2>
@@ -38,11 +35,9 @@
       </div>
       <button class="btn btn-primary w-100 py-2 mt-4" type="submit" {% if static_site %}disabled{% endif %}>登录</button>
     </form>
-    <p id="signin-note" role="status">{% if static_site %}仅限课程账号，登录后进入云端工作台。{% else %}登录后将回到你访问的页面。{% endif %}</p>
-    <a href="{{ help }}#accounts" target="_blank" rel="noopener">查看课程账号 ↗</a>
+    <p id="signin-note" role="status"></p>
   </article>
 </main>
-<footer class="wrap portal-footer">科研汇交 · 课程环境，请仅使用模拟资料</footer>
 <script>
 const reveal = document.getElementById('reveal');
 const pwd = document.getElementById('password');
@@ -61,7 +56,7 @@ function available() {
   form.querySelector('[type=submit]').disabled = !active;
   if (!active) {
     form.removeAttribute('action');
-    document.getElementById('signin-note').textContent = '本期在线服务已结束，仍可查阅图文指南。';
+    document.getElementById('signin-note').textContent = '本期在线服务已结束。';
   }
   return active;
 }

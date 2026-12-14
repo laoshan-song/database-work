@@ -21,6 +21,7 @@ OUT = ROOT / "public"
 COURSE_SITE = "https://159.138.159.18.sslip.io"
 PAGES = {
     "/home": "archive.html",
+    "/access": "grants.html",
     "/guide": "guide.html",
     "/batches/1/compare/2": "revisions.html",
     "/papers/1": "paper.html",
@@ -30,8 +31,8 @@ PAGES = {
     "/trace/2": "r2.html",
     "/access/browse": "files.html",
 }
-NAV = [("index.html","登录"), ("demo.html","看示例"), ("revisions.html","两次提交"), ("r2.html","查图表来源"),
-       ("files.html","找文件"), ("guide.html","演示手册")]
+NAV = [("paper.html","论文"), ("revisions.html","两次提交"), ("r2.html","查图表来源"),
+       ("files.html","找文件"), ("grants.html","下载申请")]
 
 
 def build(client, db):
@@ -56,11 +57,17 @@ def build(client, db):
     shutil.copytree(ROOT/"app/static", OUT/"static", dirs_exist_ok=True)
     shutil.copytree(ROOT/"db/demo/p1", OUT/"files", dirs_exist_ok=True)
     with client.application.test_request_context("/demo"):
-        example = render_template("demo.html", **sample(db))
+        example = render_template("demo.html", static_site=True, **sample(db))
         (OUT / "demo.html").write_text(example,encoding="utf8")
     client.post("/login", data={"username":"wangqiang","password":"Demo@2026"})
     for route, name in PAGES.items():
+        if name == "grants.html":
+            client.post("/logout")
+            client.post("/login", data={"username":"sunhao","password":"Demo@2026"})
         res = client.get(route)
+        if name == "grants.html":
+            client.post("/logout")
+            client.post("/login", data={"username":"wangqiang","password":"Demo@2026"})
         assert res.status_code == 200, route
         doc = BeautifulSoup(res.data.decode(), "html.parser")
         for node in doc.select(".profile, body:not(.portal) .subnav, form, a[href^='/persons/']"):
@@ -71,8 +78,10 @@ def build(client, db):
         doc.select_one(".wordmark")["href"] = "/home"
         nav = doc.select_one("nav")
         nav.clear()
-        if name == "files.html":
-            doc.select_one(".page-sub").string = "课程模拟文件，可直接查看或下载归档版本。"
+        if name == "grants.html":
+            doc.select_one(".page-sub").string = "孙浩 · 数据使用者"
+            for link in doc.select("a[download], a[href$='/download']"):
+                link.decompose()
         for a in doc.select("a[href]"):
             url, sep, anchor = a["href"].partition("#")
             if url == "index.html" or url.startswith("static/manual/"):
@@ -91,7 +100,7 @@ def build(client, db):
             nav.append(link)
         for a in doc.find_all("a",href=platform + "/login"):
             a["href"] = "index.html"
-        doc.select_one(".wordmark")["href"] = "index.html"
+        doc.select_one(".wordmark")["href"] = "index.html" if name in ("archive.html", "guide.html") else "paper.html"
         for img in doc.select("img[src]"):
             img["src"] = img["src"].lstrip("/")
             assert (OUT / img["src"]).is_file()
@@ -106,7 +115,11 @@ def build(client, db):
             assert target.startswith("https://") or target == "index.html" or target in PAGES.values() or (OUT/target).is_file(), target
         assert not doc.select("form,input,textarea,select"), route
         (OUT/name).write_text(str(doc),encoding="utf8")
-    for a in BeautifulSoup(example, "html.parser").select("a[href]"):
+    lesson = BeautifulSoup(example, "html.parser")
+    assert len(lesson.select("section[data-target]")) == 6
+    for step in lesson.select("section[data-target]"):
+        assert (OUT / step["data-target"]).is_file(), step
+    for a in lesson.select("a[href]"):
         target, _, anchor = a["href"].partition("#")
         if target and target != "index.html":
             assert (OUT / target).is_file(), target
