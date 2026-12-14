@@ -40,9 +40,10 @@
 <div class="k">版本号</div><div class="v">V1</div>
 <div class="k">文件名</div><div class="v">figure3.png</div>
 <div class="k">格式 / 大小</div><div class="v">png · 16.7 KB</div>
-<div class="k">SHA-256</div><div class="v"><span class="sha">478a68aa1873e2d244a3adf1eea4cc17a9e89864c49dcc83ffc15f70f37510ba</span></div>
+<div class="k">SHA-256</div><div class="v"><span class="sha">478a68aa1873e2d244a3adf1eea4cc17a9e89864c49dcc83ffc15f70f37510ba</span>
+<button aria-live="polite" class="btn btn-sm btn-link p-0" id="copy-hash" type="button">复制指纹</button></div>
 <div class="k">上传人</div><div class="v">李娜</div>
-<div class="k">上传时间</div><div class="v">2026-12-14 11:24</div>
+<div class="k">上传时间</div><div class="v">2026-12-14 16:11</div>
 <div class="k">变更说明</div><div class="v">初始版本</div>
 <div class="k">我的权限</div><div class="v">
 <span class="badge text-bg-success">项目访问</span>
@@ -65,7 +66,7 @@
 <tbody>
 <tr>
 <td>V1<span class="badge text-bg-primary ms-1">当前查看</span></td>
-<td class="small text-muted">2026-12-14 11:24</td>
+<td class="small text-muted">2026-12-14 16:11</td>
 <td>2</td>
 <td class="text-end">
 <a class="btn btn-sm btn-outline-secondary" href="material-7.html">查看</a>
@@ -101,6 +102,21 @@ document.addEventListener('shown.bs.tab', event => {
   if (event.target.dataset.bsTarget) history.replaceState(null, '', event.target.dataset.bsTarget);
 });
 showSection();
+</script>
+<script>
+document.getElementById('copy-hash').addEventListener('click', async function () {
+  const hash = this.previousElementSibling;
+  try {
+    await navigator.clipboard.writeText(hash.textContent);
+    this.textContent = '已复制';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(hash);
+    window.getSelection().removeAllRanges();
+    window.getSelection().addRange(range);
+    this.textContent = '已选中，请手动复制';
+  }
+});
 </script>
 </body>
 </html>

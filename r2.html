@@ -31,9 +31,36 @@
 </div>
 </div>
 </div>
-<div class="review-grid">
+<details class="run-compare">
+<summary><i aria-hidden="true" class="bi bi-layout-split"></i> 对比 2 次实验 <small>差异项排在前面</small></summary>
+<div class="table-responsive">
+<table aria-label="同一图表的实验对比" class="table mb-0">
+<thead><tr><th scope="col">对比项</th>
+<th scope="col"><a href="r1.html">R1 · V1</a></th>
+<th scope="col"><a href="r2.html">R2 · V2</a>（当前）</th>
+</tr></thead>
+<tbody>
+<tr class="different"><th scope="row">实验指标<small>不同</small></th>
+<td>准确率 0.923，F1 0.918，耗时 2h35m</td><td>准确率 0.926，F1 0.921，耗时 2h48m</td></tr>
+<tr class="different"><th scope="row">软件环境<small>不同</small></th>
+<td>Python 3.12.4; PyTorch 2.4.1</td><td>Python 3.12.4; PyTorch 2.4.1; CUDA 12.4; NVIDIA Driver 550.54</td></tr>
+<tr class="different"><th scope="row">随机种子<small>不同</small></th>
+<td>42</td><td>2026</td></tr>
+<tr class=""><th scope="row">硬件环境</th>
+<td>CPU: 32 cores / 128 GB RAM; GPU: NVIDIA A100 40GB</td><td>CPU: 32 cores / 128 GB RAM; GPU: NVIDIA A100 40GB</td></tr>
+<tr class=""><th scope="row">批大小</th>
+<td>32</td><td>32</td></tr>
+<tr class=""><th scope="row">训练轮数</th>
+<td>50</td><td>50</td></tr>
+<tr class=""><th scope="row">学习率</th>
+<td>0.001</td><td>0.001</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<div class="review-grid trace-grid">
 <section>
-<h2 class="group-title">实验结果</h2>
+<h2 class="group-title">实验结果 <a href="#run-files">查看实验文件 ↓</a></h2>
 <p>准确率 0.926，F1 0.921，耗时 2h48m</p>
 <figure>
 <svg aria-label="验证准确率从 62.6% 变为 92.6%" class="w-100" role="img" viewbox="0 0 560 222">
@@ -47,6 +74,8 @@
 <text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="70.5">75%</text>
 <path d="M48 28.0H512" stroke="#e3e7ec"></path>
 <text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="33.0">100%</text>
+<defs><lineargradient id="shade" x2="0" y2="1"><stop stop-color="#ae3355" stop-opacity=".18"></stop><stop offset="1" stop-color="#ae3355" stop-opacity="0"></stop></lineargradient></defs>
+<polygon fill="url(#shade)" points="48,178 48.0,84.1 140.8,63.7 233.6,51.55000000000001 326.4,46.150000000000006 419.2,41.19999999999999 512.0,39.099999999999994 512,178"></polygon>
 <polyline fill="none" points="48.0,84.1 140.8,63.7 233.6,51.55000000000001 326.4,46.150000000000006 419.2,41.19999999999999 512.0,39.099999999999994 " stroke="#91233b" stroke-width="3"></polyline>
 <circle cx="48.0" cy="84.1" fill="#91233b" r="4"><title>第 0 轮 · 62.6%</title></circle>
 <text fill="#626d7d" font-size="14" text-anchor="middle" x="48.0" y="200">0</text>
@@ -72,40 +101,40 @@
 <p class="byline">硬件环境</p><p>CPU: 32 cores / 128 GB RAM; GPU: NVIDIA A100 40GB</p>
 <p class="byline">运行参数</p>
 <div class="d-flex flex-wrap gap-2"><code class="param">lr = 0.001</code><code class="param">seed = 2026</code><code class="param">epochs = 50</code><code class="param">batch_size = 32</code></div>
-<p class="byline mt-3 mb-0">2026-12-11 11:24 至 2026-12-11 14:12</p>
+<p class="byline mt-3 mb-0">2026-12-11 16:11 至 2026-12-11 18:59</p>
 </section>
 </div>
-<h2 class="group-title">这次实验用到的文件 <small>按当时的版本列出</small></h2>
+<h2 class="group-title" id="run-files">这次实验用到的文件 <small>按当时的版本列出</small></h2>
 <div class="stream">
 <div class="entry py-3">
 <div><strong>结果</strong> · 结果指标 V2
       <div class="byline">metrics_v2.json · SHA-256 f490990c5396…</div>
 </div>
-<a href="material-10.html">查看文件 →</a>
+<a aria-label="查看结果文件" class="file-link" href="material-10.html">查看文件 →</a>
 </div>
 <div class="entry py-3">
 <div><strong>代码</strong> · 分析代码 V1
       <div class="byline">analysis.py · SHA-256 0cc9e2220368…</div>
 </div>
-<a href="material-1.html">查看文件 →</a>
+<a aria-label="查看代码文件" class="file-link" href="material-1.html">查看文件 →</a>
 </div>
 <div class="entry py-3">
 <div><strong>原始数据</strong> · 实验原始数据 V1
       <div class="byline">raw_data.csv · SHA-256 369241086e74…</div>
 </div>
-<a href="material-2.html">查看文件 →</a>
+<a aria-label="查看原始数据文件" class="file-link" href="material-2.html">查看文件 →</a>
 </div>
 <div class="entry py-3">
 <div><strong>配置</strong> · 实验配置 V1
       <div class="byline">config.yaml · SHA-256 32ed5eb6b134…</div>
 </div>
-<a href="material-4.html">查看文件 →</a>
+<a aria-label="查看配置文件" class="file-link" href="material-4.html">查看文件 →</a>
 </div>
 <div class="entry py-3">
 <div><strong>运行日志</strong> · 运行日志 V2
       <div class="byline">run_r2.log · SHA-256 e622545a8e99…</div>
 </div>
-<a href="material-11.html">查看文件 →</a>
+<a aria-label="查看运行日志文件" class="file-link" href="material-11.html">查看文件 →</a>
 </div>
 </div>
 </main>
