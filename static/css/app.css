@@ -201,3 +201,33 @@ summary { color:var(--brand-500); }
   .revision { padding:15px; }
   .revision p { margin-bottom:7px; }
 }
+
+.portal-hero { display:grid; grid-template-columns:1.12fr 1fr; gap:9%; align-items:center; padding:clamp(48px,8vw,105px) 0; }
+.portal-label { color:var(--brand-700); font-weight:650; letter-spacing:.12em; margin-bottom:16px; }
+.portal-hero h1,.guide-body h1 { font-size:clamp(32px,4.1vw,54px); line-height:1.28; font-weight:750; color:#172536; }
+.portal-hero p,.guide-body>p { color:#536374; font-size:16px; line-height:1.9; margin:20px 0 28px; }
+.portal-hero .btn { padding:11px 20px; font-size:15px; }
+.sample-sheet { border:1px solid #dce1e8; border-top:4px solid var(--brand-700); padding:clamp(18px,3vw,30px); box-shadow:0 14px 38px #1c304310; }
+.sample-sheet h2 { font-size:21px; line-height:1.55; font-weight:650; margin:18px 0 6px; }
+.sample-figure { border-top:1px solid var(--line); margin:18px 0; padding-top:18px; }
+.sample-figure strong { color:var(--brand-700); }
+.portal-paths { display:grid; grid-template-columns:repeat(3,1fr); border-block:1px solid var(--line); padding:27px 0; gap:24px; }
+.portal-paths a,.portal-footer a,.sample-sheet a { text-decoration:none; }
+.portal-paths strong { font-size:17px; }
+.portal-paths span { display:block; color:var(--muted); margin-top:8px; }
+.portal a:not(.btn):hover { text-decoration:underline; }
+.portal-footer { display:flex; justify-content:space-between; padding:28px 0; color:var(--muted); font-size:13px; }
+.guide-body { max-width:800px; margin:54px auto; font-size:15px; line-height:1.9; }
+.guide-body h2 { font-size:22px; font-weight:650; margin:0 0 18px; }
+.guide-body section { padding:24px 0; border-bottom:1px solid var(--line); margin-bottom:15px; }
+.guide-body li { margin:12px 0; padding-left:6px; }
+.guide-body ol { padding-left:1.3em; }
+.guide-body .callout { font-size:14px; }
+@media(max-width:790px) {
+  .portal-hero,.portal-paths { grid-template-columns:1fr; gap:28px; }
+  .portal-hero { padding:34px 0; }
+  .portal-hero h1 br { display:none; }
+  .portal-hero p { font-size:15px; margin:14px 0 20px; }
+  .guide-body { margin:30px auto; }
+  .portal .profile.btn { margin:4px 0 4px auto; }
+}
