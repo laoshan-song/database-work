@@ -13,7 +13,7 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a aria-current="page" href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav><span class="profile small text-muted">课程样例 · 只读</span>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a aria-current="page" href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav><span class="profile small text-muted"><a class="btn btn-sm btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台</a></span>
 
 </div>
 </header>
@@ -72,7 +72,7 @@
 <p class="byline">硬件环境</p><p>CPU: 32 cores / 128 GB RAM; GPU: NVIDIA A100 40GB</p>
 <p class="byline">运行参数</p>
 <div class="d-flex flex-wrap gap-2"><code class="param">lr = 0.001</code><code class="param">seed = 2026</code><code class="param">epochs = 50</code><code class="param">batch_size = 32</code></div>
-<p class="byline mt-3 mb-0">2026-12-11 08:07 至 2026-12-11 10:55</p>
+<p class="byline mt-3 mb-0">2026-12-11 08:22 至 2026-12-11 11:10</p>
 </section>
 </div>
 <h2 class="group-title">运行文件 <small>按实际使用的版本列出</small></h2>
@@ -126,5 +126,16 @@ document.addEventListener('shown.bs.tab', event => {
 });
 showSection();
 </script>
-</body>
+<script>
+function refreshCourseLinks() {
+    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
+    document.querySelectorAll("[data-course-login]").forEach(a => {
+        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
+        if (!active) a.textContent = "云端演示已结束";
+    });
+}
+refreshCourseLinks();
+window.addEventListener("pageshow", refreshCourseLinks);
+document.addEventListener("visibilitychange", refreshCourseLinks);
+</script></body>
 </html>

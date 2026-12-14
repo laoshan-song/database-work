@@ -13,7 +13,7 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a aria-current="page" href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav><span class="profile small text-muted">课程样例 · 只读</span>
+<nav aria-label="主导航" class="primary-nav"><a aria-current="page" href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav><span class="profile small text-muted"><a class="btn btn-sm btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台</a></span>
 </div>
 </header>
 <main class="wrap">
@@ -23,7 +23,7 @@
 <h1>科研论文原始数据<br/>汇交管理平台</h1>
 <p>把论文、实验和文件版本保存在同一份汇交记录里。作者逐人确认，研究所审核归档，读者可以从论文图表追溯到原始数据。</p>
 <div class="d-flex gap-3 flex-wrap">
-<a class="btn btn-primary" href="revisions.html">查看修订案例 →</a>
+<a class="btn btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台 →</a>
 <a class="btn btn-outline-secondary" href="guide.html">演示手册</a>
 </div>
 </div>
@@ -56,5 +56,16 @@
 </section>
 </main>
 <footer class="wrap portal-footer">数据库系统概论 · 课程模拟数据 <a href="https://github.com/laoshan-song/database-work">GitHub 源码 ↗</a></footer>
-</body>
+<script>
+function refreshCourseLinks() {
+    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
+    document.querySelectorAll("[data-course-login]").forEach(a => {
+        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
+        if (!active) a.textContent = "云端演示已结束";
+    });
+}
+refreshCourseLinks();
+window.addEventListener("pageshow", refreshCourseLinks);
+document.addEventListener("visibilitychange", refreshCourseLinks);
+</script></body>
 </html>

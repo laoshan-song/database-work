@@ -13,7 +13,7 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a aria-current="page" href="guide.html">演示手册</a></nav><span class="profile small text-muted">课程样例 · 只读</span>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a aria-current="page" href="guide.html">演示手册</a></nav><span class="profile small text-muted"><a class="btn btn-sm btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台</a></span>
 </div>
 </header>
 <main class="wrap">
@@ -32,7 +32,7 @@
 </section>
 <section id="accounts">
 <h2>02　登录与切换账号</h2>
-<p class="callout">GitHub Pages 展示只读案例。以下操作使用完整平台。按<a href="https://github.com/laoshan-song/database-work#两分钟演示">部署说明</a>启动后，访问本机 5068 端口，在首页选择“登录平台”。</p>
+<p><a data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">进入登录页</a>，输入下表中的用户名。切换角色时，点击右上角姓名，选择“退出登录”。</p>
 <p>初始课程账号统一密码为 <code>Demo@2026</code>。请仅上传模拟数据，不要填写真实人员信息。</p>
 <div class="table-responsive"><table class="table"><thead><tr><th>角色</th><th>用户名</th><th>操作入口</th></tr></thead><tbody>
 <tr><td>论文负责人</td><td><code>lina</code></td><td>我的论文 → 进入当前批次</td></tr>
@@ -64,5 +64,16 @@
 </article>
 </main>
 <footer class="wrap portal-footer">数据库系统概论 · 课程模拟数据 <a href="https://github.com/laoshan-song/database-work">GitHub 源码 ↗</a></footer>
-</body>
+<script>
+function refreshCourseLinks() {
+    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
+    document.querySelectorAll("[data-course-login]").forEach(a => {
+        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
+        if (!active) a.textContent = "云端演示已结束";
+    });
+}
+refreshCourseLinks();
+window.addEventListener("pageshow", refreshCourseLinks);
+document.addEventListener("visibilitychange", refreshCourseLinks);
+</script></body>
 </html>
