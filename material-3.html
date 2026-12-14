@@ -13,7 +13,7 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav><span class="profile small text-muted"><a class="btn btn-sm btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台</a></span>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">登录</a><a href="archive.html">案例</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav>
 
 </div>
 </header>
@@ -42,7 +42,7 @@
 <div class="k">格式 / 大小</div><div class="v">md · 249 B</div>
 <div class="k">SHA-256</div><div class="v"><span class="sha">4d6795554ad67155297ae96cbe4a2348c6206cd236739098d9e16bdf90136327</span></div>
 <div class="k">上传人</div><div class="v">李娜</div>
-<div class="k">上传时间</div><div class="v">2026-12-14 08:22</div>
+<div class="k">上传时间</div><div class="v">2026-12-14 08:43</div>
 <div class="k">变更说明</div><div class="v">初始版本</div>
 <div class="k">我的权限</div><div class="v">
 <span class="badge text-bg-success">项目访问</span>
@@ -65,7 +65,7 @@
 <tbody>
 <tr>
 <td>V1<span class="badge text-bg-primary ms-1">当前查看</span></td>
-<td class="small text-muted">2026-12-14 08:22</td>
+<td class="small text-muted">2026-12-14 08:43</td>
 <td>2</td>
 <td class="text-end">
 <a class="btn btn-sm btn-outline-secondary" href="material-3.html">查看</a>
@@ -102,16 +102,5 @@ document.addEventListener('shown.bs.tab', event => {
 });
 showSection();
 </script>
-<script>
-function refreshCourseLinks() {
-    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
-    document.querySelectorAll("[data-course-login]").forEach(a => {
-        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
-        if (!active) a.textContent = "云端演示已结束";
-    });
-}
-refreshCourseLinks();
-window.addEventListener("pageshow", refreshCourseLinks);
-document.addEventListener("visibilitychange", refreshCourseLinks);
-</script></body>
+</body>
 </html>

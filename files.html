@@ -13,7 +13,7 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a aria-current="page" href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav><span class="profile small text-muted"><a class="btn btn-sm btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台</a></span>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">登录</a><a href="archive.html">案例</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a aria-current="page" href="files.html">共享材料</a><a href="guide.html">演示手册</a></nav>
 
 </div>
 </header>
@@ -31,56 +31,56 @@
 
 <h2 class="group-title mt-4">面向科研数据汇交的多版本溯源方法研究</h2>
 <div class="stream">
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-1.html">分析代码 V1</a></h3>
 <div class="byline">代码 · 898 B · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/analysis.py">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-4.html">实验配置 V1</a></h3>
 <div class="byline">实验配置 · 36 B · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/config.yaml">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-3.html">数据字典 V1</a></h3>
 <div class="byline">数据字典 · 249 B · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/data_dict.md">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-7.html">图3 对比曲线 V1</a></h3>
 <div class="byline">图表 · 16.7 KB · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/figure3.png">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-11.html">运行日志 V2</a></h3>
 <div class="byline">运行日志 · 61 B · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/run_r2.log">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-9.html">运行环境说明 V2</a></h3>
 <div class="byline">说明文件 · 82 B · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/env_v2.md">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-2.html">实验原始数据 V1</a></h3>
 <div class="byline">原始数据 · 5.8 KB · 指定人员</div>
 </div>
 <a class="btn btn-outline-primary" download="" href="files/raw_data.csv">下载材料</a>
 </article>
-<article class="entry">
+<article class="entry" data-download="1">
 <div>
 <h3><a href="material-10.html">结果指标 V2</a></h3>
 <div class="byline">实验结果 · 215 B · 指定人员</div>
@@ -106,16 +106,5 @@ document.addEventListener('shown.bs.tab', event => {
 });
 showSection();
 </script>
-<script>
-function refreshCourseLinks() {
-    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
-    document.querySelectorAll("[data-course-login]").forEach(a => {
-        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
-        if (!active) a.textContent = "云端演示已结束";
-    });
-}
-refreshCourseLinks();
-window.addEventListener("pageshow", refreshCourseLinks);
-document.addEventListener("visibilitychange", refreshCourseLinks);
-</script></body>
+</body>
 </html>

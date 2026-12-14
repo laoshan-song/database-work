@@ -13,67 +13,166 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a href="index.html">首页</a><a href="revisions.html">修订记录</a><a href="r2.html">实验追溯</a><a href="files.html">共享材料</a><a aria-current="page" href="guide.html">演示手册</a></nav><span class="profile small text-muted"><a class="btn btn-sm btn-primary" data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">登录平台</a></span>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">登录平台</a><a aria-current="page" href="guide.html">演示手册</a><a href="archive.html">归档案例</a></nav>
 </div>
 </header>
 <main class="wrap">
-<article class="guide-body">
-<div class="portal-label">科研汇交 / 使用指南</div>
-<h1>演示手册</h1>
-<p>两分钟看懂论文如何修订和复现。需要现场操作时，再按角色完成送审和授权。</p>
-<div class="subnav"><a href="#case">两分钟案例</a><a href="#accounts">登录账号</a><a href="#submission">汇交审核</a><a href="#sharing">共享下载</a></div>
-<section id="case">
-<h2>01　从图 3 找到原始数据</h2>
-<ol>
-<li><strong>看审核意见 · 30 秒</strong><br/>打开<a href="revisions.html">修订记录</a>。第一轮缺少 CUDA 版本。第二轮补齐 CUDA 12.4 和驱动版本，审核通过。点开两份论文稿，核对 V1、V2 的区别。</li>
-<li><strong>切换两次运行 · 50 秒</strong><br/>打开<a href="r2.html">图 3 的实验追溯</a>，在 R1 和 R2 间切换。准确率从 92.3% 变为 92.6%，随机种子也从 42 变为 2026。数据来自教学模拟，不能据此推断 CUDA 提高了准确率。</li>
-<li><strong>验证版本 · 40 秒</strong><br/>向下查看运行文件。两次都引用代码和数据 V1，日志分别为 run_r1.log 和 run_r2.log。打开文件详情，可对照 SHA-256 并下载样本。</li>
-</ol>
-</section>
+<div class="manual">
+<aside aria-label="手册目录">
+<strong>演示手册</strong>
+<a href="#accounts">01　登录与角色</a>
+<a href="#case">02　两分钟追溯案例</a>
+<a href="#paper">03　论文与材料</a>
+<a href="#submission">04　作者确认与审核</a>
+<a href="#sharing">05　申请与授权</a>
+<a href="#faq">06　常见问题</a>
+<button onclick="window.print()" type="button">打印或另存 PDF</button>
+</aside>
+<article>
+<div class="portal-label">科研汇交 · 操作指南</div>
+<h1>从论文到原始数据</h1>
+<p>课堂汇报可以直接看<a href="#case">两分钟追溯案例</a>，无需更改记录。多人实操可从<a href="#submission">作者确认</a>或<a href="#sharing">材料申请</a>开始。截图来自独立样例库，在线进度会随其他人的操作变化。</p>
 <section id="accounts">
-<h2>02　登录与切换账号</h2>
-<p><a data-course-login="https://159.138.159.18.sslip.io/login" href="guide.html#accounts">进入登录页</a>，输入下表中的用户名。切换角色时，点击右上角姓名，选择“退出登录”。</p>
-<p>初始课程账号统一密码为 <code>Demo@2026</code>。请仅上传模拟数据，不要填写真实人员信息。</p>
-<div class="table-responsive"><table class="table"><thead><tr><th>角色</th><th>用户名</th><th>操作入口</th></tr></thead><tbody>
-<tr><td>论文负责人</td><td><code>lina</code></td><td>我的论文 → 进入当前批次</td></tr>
+<h2>01　登录与角色</h2>
+<p>打开<a href="index.html" rel="noopener" target="_blank">平台登录页</a>，输入下表的用户名和课程密码 <code>Demo@2026</code>。先用 <code>lina</code> 查看工作台。请勿填入 GitHub、华为云或个人账号密码。</p>
+<div class="table-responsive"><table class="table align-middle"><thead><tr><th>角色</th><th>用户名</th><th>常用入口</th></tr></thead><tbody>
+<tr><td>负责人</td><td><code>lina</code></td><td>工作台 → 我的论文</td></tr>
 <tr><td>内部作者</td><td><code>wangqiang / chenjing</code></td><td>工作台 → 核对并确认</td></tr>
 <tr><td>外部作者</td><td><code>zhaolei</code></td><td>工作台 → 核对并确认</td></tr>
-<tr><td>所管理员</td><td><code>admin</code></td><td>管理 → 汇交进度或访问审批</td></tr>
+<tr><td>所管理员</td><td><code>admin</code></td><td>管理 → 汇交进度、访问审批</td></tr>
 <tr><td>数据使用者</td><td><code>sunhao</code></td><td>共享材料 → 我的申请与授权</td></tr>
 </tbody></table></div>
+<p>切换身份时，点右上角姓名 → 退出登录。同一浏览器的标签页共用登录状态，已登录时请先退出再使用其他账号。多人演示建议分用不同电脑，单人可用普通窗口和无痕窗口分别登录负责人和管理员。</p>
+<figure>
+<a href="static/manual/login.webp" rel="noopener" target="_blank">
+<img alt="图 1　使用平台用户名登录" loading="lazy" src="static/manual/login.webp"/>
+</a>
+<figcaption>图 1　使用平台用户名登录 · 点击图片放大</figcaption>
+</figure>
+<figure>
+<a href="static/manual/desk.webp" rel="noopener" target="_blank">
+<img alt="图 2　已归档论文查看修订记录，草稿论文继续汇交" loading="lazy" src="static/manual/desk.webp"/>
+</a>
+<figcaption>图 2　已归档论文查看修订记录，草稿论文继续汇交 · 点击图片放大</figcaption>
+</figure>
+</section>
+<section id="case">
+<h2>02　两分钟追溯案例</h2>
+<h3>0:00–0:30　为什么第一次没有通过？</h3>
+<p>用 lina 在工作台找到《面向科研数据汇交的多版本溯源方法研究》，点<a href="revisions.html">查看修订记录</a>。先读左侧退回意见，再看右侧归档结果。第一轮缺少关键软件版本，第二轮补齐 CUDA 12.4 和 Driver 550.54。两轮的论文稿和审核意见都保留着。</p>
+<figure>
+<a href="static/manual/revisions.webp" rel="noopener" target="_blank">
+<img alt="图 3　对照第 1 轮退回意见与第 2 轮归档结果" loading="lazy" src="static/manual/revisions.webp"/>
+</a>
+<figcaption>图 3　对照第 1 轮退回意见与第 2 轮归档结果 · 点击图片放大</figcaption>
+</figure>
+<h3>0:30–1:20　图 3 来自哪次运行？</h3>
+<p>点击右侧<a href="r2.html">追溯图3 · R2</a>，再切换右上角的 R1 与 R2。两次准确率为 92.3% 和 92.6%，相差 0.3 个百分点。随机种子也从 42 变成 2026，不能据此断言 CUDA 版本导致指标变化。</p>
+<figure>
+<a href="static/manual/trace.webp" rel="noopener" target="_blank">
+<img alt="图 4　左侧读实验曲线，右侧核对复现条件" loading="lazy" src="static/manual/trace.webp"/>
+</a>
+<figcaption>图 4　左侧读实验曲线，右侧核对复现条件 · 点击图片放大</figcaption>
+</figure>
+<h3>1:20–2:00　怎样核对原始文件？</h3>
+<p>下滑到“运行文件”，核对两次引用的代码和原始数据均为 V1。日志分别为 run_r1.log、run_r2.log。打开材料详情查看 SHA-256，下载后可用 PowerShell 的 <code>Get-FileHash .\run_r2.log</code> 对照哈希值，确认拿到的文件与归档版本一致。</p>
+</section>
+<section id="paper">
+<h2>03　建立论文档案</h2>
+<p>仅想演示汇交流程可以<a href="#submission">使用预置草稿</a>。从零操作时，负责人进入“我的论文 → 新建论文”，填写标题，核对研究所、论文阶段和共享范围。多个关键词用分号分隔。没有 DOI 可以留空，再点“创建论文”。</p>
+<figure>
+<a href="static/manual/newpaper.webp" rel="noopener" target="_blank">
+<img alt="图 5　新建论文时核对研究所与共享范围" loading="lazy" src="static/manual/newpaper.webp"/>
+</a>
+<figcaption>图 5　新建论文时核对研究所与共享范围 · 点击图片放大</figcaption>
+</figure>
+<ol>
+<li><b>作者</b>　核对署名顺序和通讯作者。给维护成员的材料编辑权不能代替作者确认。</li>
+<li><b>论文稿与材料</b>　上传论文稿，再到“材料 → 添加材料”，分别登记代码、数据、配置、日志和结果。修订同一材料请用“上传新版”，保留原版本。</li>
+<li><b>实验</b>　登记实验及运行，关联实际使用的材料版本，填写软件环境、随机种子和结果对应的论文图表。</li>
+<li><b>汇交记录</b>　核对资料后点“创建汇交批次”。已有草稿时进入当前批次，修改过原材料后点“刷新草稿内容”。</li>
+</ol>
+<figure>
+<a href="static/manual/paper.webp" rel="noopener" target="_blank">
+<img alt="图 6　作者、材料、论文稿、汇交记录与实验在同一篇论文下" loading="lazy" src="static/manual/paper.webp"/>
+</a>
+<figcaption>图 6　作者、材料、论文稿、汇交记录与实验在同一篇论文下 · 点击图片放大</figcaption>
+</figure>
 </section>
 <section id="submission">
-<h2>03　从草稿到归档</h2>
-<ol>
-<li><strong>准备汇交。</strong>用 lina 打开“我的论文”，选择《机器学习基线实验的可重复性研究》。它已备好论文稿、五类材料和运行记录。点击“进入当前批次”，核对材料后“发起作者确认”。修改过材料时先刷新草稿。</li>
-<li><strong>逐人确认。</strong>负责人也需要确认。用四个作者账号分别打开本轮，查看材料后点击“确认”。未全员确认时无法送审。最后一人确认后，负责人工作台出现“提交审核”。</li>
-<li><strong>正式提交。</strong>用 lina 点击“正式提交审核”，再用 admin 从工作台点“受理批次”。选择“通过并归档”并提交审核结论。</li>
-<li><strong>演示退回。</strong>若选择“退回修改”，先填写具体原因。负责人在原论文中上传新版、补录实验并创建新批次。旧轮保留，所有作者需要重新确认。</li>
-</ol>
-<details><summary>看不到待办或提交按钮怎么办？</summary><p>先核对右上角账号和当前轮次。已确认的作者在“我的论文”中查看进度。已结束的轮次无法重复提交，负责人需要另建批次。独立课堂库可在停服后用 <code>python scripts/demo.py --reset</code> 恢复样例，这会清空课堂库的当前进度。</p></details>
+<h2>04　从作者确认到归档</h2>
+<h3>负责人 · 发起确认</h3>
+<p>用 lina 打开“我的论文”，选择《机器学习基线实验的可重复性研究》→ 进入当前批次。检查本轮作者、论文稿、材料版本和运行记录，再点“发起作者确认”。确认弹窗后，本轮内容冻结。已发起时直接看待确认名单。</p>
+<figure>
+<a href="static/manual/draft.webp" rel="noopener" target="_blank">
+<img alt="图 7　草稿阶段可刷新内容，发起后冻结本轮版本" loading="lazy" src="static/manual/draft.webp"/>
+</a>
+<figcaption>图 7　草稿阶段可刷新内容，发起后冻结本轮版本 · 点击图片放大</figcaption>
+</figure>
+<h3>全体作者 · 分别核对</h3>
+<p>示例的四位作者分别用 lina、wangqiang、chenjing、zhaolei 登录，从待办点“核对并确认”。核对无误点“确认”，再刷新进度。负责人也要确认。若发现错误，填写具体意见并点“提异议”，这会结束本轮，现场演示通过流程时请勿误点。</p>
+<figure>
+<a href="static/manual/confirm.webp" rel="noopener" target="_blank">
+<img alt="图 8　当前作者在右侧确认，左侧显示全体进度" loading="lazy" src="static/manual/confirm.webp"/>
+</a>
+<figcaption>图 8　当前作者在右侧确认，左侧显示全体进度 · 点击图片放大</figcaption>
+</figure>
+<h3>负责人送审 · 管理员受理</h3>
+<p>全部确认后，lina 回到工作台，点“提交审核 → 正式提交审核”。切换到 admin，按标题和轮次找到待办，点“受理批次”进入详情，再执行页面内的受理操作。状态变为审核中后才能给出结论。</p>
+<p>若通过，选择“通过并归档 → 提交审核结论”。若退回，选择“退回修改”，填写可执行的意见，例如“补充驱动版本及运行日志”。负责人上传新版并创建下一轮，作者重新确认。旧轮可在汇交记录里查询。</p>
+<figure>
+<a href="static/manual/review.webp" rel="noopener" target="_blank">
+<img alt="图 9　管理员受理后选择归档或退回，退回必须填写意见" loading="lazy" src="static/manual/review.webp"/>
+</a>
+<figcaption>图 9　管理员受理后选择归档或退回，退回必须填写意见 · 点击图片放大</figcaption>
+</figure>
 </section>
 <section id="sharing">
-<h2>04　申请、批准与下载</h2>
-<ol>
-<li>用 sunhao 打开“共享材料”，选择尚未获批的材料版本，例如运行环境说明 V2。点击“申请访问”，填写“核对复现实验的软件依赖”。</li>
-<li>用 admin 打开“管理 → 访问审批”，设置有效期 7 天、最多下载 2 次，点击“批准”。</li>
-<li>回到 sunhao 的“我的申请与授权”，下载材料后刷新查看计数。其他受限版本仍需要单独申请。</li>
-</ol>
+<h2>05　申请访问与限次下载</h2>
+<h3>使用者 · 找到具体版本</h3>
+<p>用 sunhao 进入“共享材料”，搜索“运行环境”。在“运行环境说明 V2”旁点“申请访问”，填写“核对复现实验的软件依赖，申请 7 天内下载 2 次”，再点“提交访问申请”。若此版本已获批，换一个仍显示“申请访问”的版本。</p>
+<figure>
+<a href="static/manual/browse.webp" rel="noopener" target="_blank">
+<img alt="图 10　填写用途和期限，提交后状态为待审批" loading="lazy" src="static/manual/browse.webp"/>
+</a>
+<figcaption>图 10　填写用途和期限，提交后状态为待审批 · 点击图片放大</figcaption>
+</figure>
+<h3>管理员 · 设置授权范围</h3>
+<p>用 admin 打开“管理 → 访问审批 → 待审批”。核对申请人和版本，第一格填有效天数 7，第二格填最大下载次数 2，点“批准”。如需拒绝，先写明原因再点“拒绝”。</p>
+<figure>
+<a href="static/manual/approval.webp" rel="noopener" target="_blank">
+<img alt="图 11　同一行内填写天数和次数，核对后批准" loading="lazy" src="static/manual/approval.webp"/>
+</a>
+<figcaption>图 11　同一行内填写天数和次数，核对后批准 · 点击图片放大</figcaption>
+</figure>
+<h3>使用者 · 验证下载计数</h3>
+<p>切回 sunhao，打开“共享材料 → 我的申请与授权”。找到同一版本，确认显示 0 / 2。点击一次“下载材料”，成功后刷新，应显示 1 / 2。达到上限或超过有效期后，原授权不可再用。其它受限版本须单独申请。</p>
+<figure>
+<a href="static/manual/grants.webp" rel="noopener" target="_blank">
+<img alt="图 12　对照授权状态、有效期和已下载次数" loading="lazy" src="static/manual/grants.webp"/>
+</a>
+<figcaption>图 12　对照授权状态、有效期和已下载次数 · 点击图片放大</figcaption>
+</figure>
 </section>
-<a href="index.html">← 返回首页</a>
+<section id="faq">
+<h2>06　常见问题</h2>
+<details><summary>没有出现“提交审核”怎么办？</summary><p>先核对登录人是不是负责人、当前轮次是否已发起。检查待确认名单，包括负责人本人。其他人操作后刷新页面。若已送审，请换管理员受理。</p></details>
+<details><summary>为什么看不到实验结果？</summary><p>使用者能申请材料，不一定能访问整篇论文。查看归档案例请用 lina 或该论文的作者账号。检查当前账号和论文标题。</p></details>
+<details><summary>如何避免影响其他同学？</summary><p>所有账号共用同一套云端数据。重复汇报优先用已归档案例。需要提交审核时新建带小组标识的模拟论文，不要重复操作已结束的批次，也不要填写真实个人信息。</p></details>
+</section>
+<a href="#accounts">返回账号表 ↑</a>
 </article>
+</div>
+<script>
+const chapters = Array.from(document.querySelectorAll('.manual section'));
+function highlightChapter(){
+  const current = chapters.filter(el => el.getBoundingClientRect().top < 155).pop() || chapters[0];
+  document.querySelectorAll('.manual aside a').forEach(el => el.classList.toggle('active', el.hash === '#' + current.id));
+}
+window.addEventListener('scroll',highlightChapter,{passive:true});
+highlightChapter();
+</script>
 </main>
 <footer class="wrap portal-footer">数据库系统概论 · 课程模拟数据 <a href="https://github.com/laoshan-song/database-work">GitHub 源码 ↗</a></footer>
-<script>
-function refreshCourseLinks() {
-    const active = Date.now() < Date.parse("2027-01-14T00:00:00+08:00");
-    document.querySelectorAll("[data-course-login]").forEach(a => {
-        a.href = active ? a.dataset.courseLogin : "guide.html#accounts";
-        if (!active) a.textContent = "云端演示已结束";
-    });
-}
-refreshCourseLinks();
-window.addEventListener("pageshow", refreshCourseLinks);
-document.addEventListener("visibilitychange", refreshCourseLinks);
-</script></body>
+</body>
 </html>

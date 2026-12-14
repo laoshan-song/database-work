@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 · 科研论文原始数据汇交管理平台</title>
+  
+  
+  <link rel="stylesheet" href="static/css/bootstrap.min.css">
+  <link rel="stylesheet" href="static/css/bootstrap-icons.css">
+  <link rel="stylesheet" href="static/css/app.css">
+</head>
+<body class="sign">
+<header class="mast"><div class="wrap mast-row">
+  <a class="wordmark" href="index.html"><i class="bi bi-journals"></i>科研汇交</a>
+  <a class="ms-auto" href="guide.html" target="_blank" rel="noopener">使用指南 ↗</a>
+</div></header>
+<main class="wrap sign-grid">
+  <section>
+    <div class="portal-label">科研数据管理 · SRDP</div>
+    <h1>科研论文原始数据<br>汇交管理平台</h1>
+    <p>集中管理论文、原始数据与实验记录。<br>从作者确认到审核归档，每次修订都可追溯。</p>
+    <div class="sign-flow"><span>整理材料</span><i>→</i><span>作者确认</span><i>→</i><span>审核归档</span><i>→</i><span>授权共享</span></div>
+  </section>
+  <article>
+    <h2>登录工作台</h2>
+    
+    <form method="post" action="https://159.138.159.18.sslip.io/login">
+      <label for="username">用户名</label>
+      <input class="form-control" id="username" name="username" autocomplete="username" required placeholder="请输入平台用户名">
+      <label for="password">密码</label>
+      <div class="position-relative">
+        <input class="form-control pe-5" id="password" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码">
+        <button id="reveal" type="button" aria-label="显示密码" aria-pressed="false"><i class="bi bi-eye"></i></button>
+      </div>
+      <button class="btn btn-primary w-100 py-2 mt-4" type="submit" disabled>登录</button>
+    </form>
+    <p id="signin-note" role="status">仅限课程账号，登录后进入云端工作台。</p>
+    <a href="guide.html#accounts" target="_blank" rel="noopener">查看账号说明 ↗</a>
+  </article>
+</main>
+<footer class="wrap portal-footer">科研汇交 · 课程环境，请仅使用模拟资料</footer>
+<script>
+const reveal = document.getElementById('reveal');
+const pwd = document.getElementById('password');
+reveal.onclick = () => {
+  const show = pwd.type === 'password';
+  pwd.type = show ? 'text' : 'password';
+  reveal.setAttribute('aria-pressed', String(show));
+  reveal.setAttribute('aria-label', show ? '隐藏密码' : '显示密码');
+  reveal.firstElementChild.className = show ? 'bi bi-eye-slash' : 'bi bi-eye';
+};
+
+const form = document.querySelector('form');
+const expires = "2027-01-14T00:00:00+08:00";
+function available() {
+  const active = !!form.getAttribute('action') && (!expires || Date.now() < Date.parse(expires));
+  form.querySelector('[type=submit]').disabled = !active;
+  if (!active) {
+    form.removeAttribute('action');
+    document.getElementById('signin-note').textContent = '本期在线服务已结束，仍可查阅图文指南。';
+  }
+  return active;
+}
+form.addEventListener('submit', e => { if (!available()) e.preventDefault(); });
+window.addEventListener('pageshow', available);
+document.addEventListener('visibilitychange', available);
+available();
+
+</script>
+</body>
+</html>
