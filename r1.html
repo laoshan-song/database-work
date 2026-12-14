@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>实验追溯 · R1</title>
+<link href="static/css/bootstrap.min.css" rel="stylesheet"/>
+<link href="static/css/bootstrap-icons.css" rel="stylesheet"/>
+<link href="static/css/app.css" rel="stylesheet"/>
+</head>
+<body>
+<header class="mast">
+<div class="wrap mast-row">
+<a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">修订记录</a><a href="paper.html">论文档案</a><a aria-current="page" href="r2.html">实验追溯</a><a href="files.html">共享材料</a></nav><span class="profile small text-muted">课程样例 · 只读</span>
+
+</div>
+</header>
+<div class="wrap">
+<main class="main" id="main-content">
+<div class="topbar">
+<div>
+<h1 class="page-title">图3 · 运行 R1</h1>
+<div class="page-sub">面向科研数据汇交的多版本溯源方法研究 · 多版本材料一致性验证实验</div>
+</div>
+<div class="topbar-meta">
+<div aria-label="切换运行" class="btn-group">
+<a class="btn btn-primary" href="r1.html">R1 · V1</a>
+<a class="btn btn-outline-primary" href="r2.html">R2 · V2</a>
+</div>
+</div>
+</div>
+<div class="review-grid">
+<section>
+<h2 class="group-title">实验结果</h2>
+<p>准确率 0.923，F1 0.918，耗时 2h35m</p>
+<figure>
+<svg aria-label="验证准确率从 62.0% 变为 92.3%" class="w-100" role="img" viewbox="0 0 560 222">
+<path d="M48 178.0H512" stroke="#e3e7ec"></path>
+<text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="183.0">0%</text>
+<path d="M48 140.5H512" stroke="#e3e7ec"></path>
+<text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="145.5">25%</text>
+<path d="M48 103.0H512" stroke="#e3e7ec"></path>
+<text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="108.0">50%</text>
+<path d="M48 65.5H512" stroke="#e3e7ec"></path>
+<text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="70.5">75%</text>
+<path d="M48 28.0H512" stroke="#e3e7ec"></path>
+<text fill="#626d7d" font-size="13" text-anchor="end" x="40" y="33.0">100%</text>
+<polyline fill="none" points="48.0,85.0 140.8,67.3 233.6,53.95 326.4,47.19999999999999 419.2,43.29999999999998 512.0,39.54999999999998 " stroke="#91233b" stroke-width="3"></polyline>
+<circle cx="48.0" cy="85.0" fill="#91233b" r="4"><title>第 0 轮 · 62.0%</title></circle>
+<text fill="#626d7d" font-size="14" text-anchor="middle" x="48.0" y="200">0</text>
+<circle cx="140.8" cy="67.3" fill="#91233b" r="4"><title>第 10 轮 · 73.8%</title></circle>
+<text fill="#626d7d" font-size="14" text-anchor="middle" x="140.8" y="200">10</text>
+<circle cx="233.6" cy="53.95" fill="#91233b" r="4"><title>第 20 轮 · 82.7%</title></circle>
+<text fill="#626d7d" font-size="14" text-anchor="middle" x="233.6" y="200">20</text>
+<circle cx="326.4" cy="47.19999999999999" fill="#91233b" r="4"><title>第 30 轮 · 87.2%</title></circle>
+<text fill="#626d7d" font-size="14" text-anchor="middle" x="326.4" y="200">30</text>
+<circle cx="419.2" cy="43.29999999999998" fill="#91233b" r="4"><title>第 40 轮 · 89.8%</title></circle>
+<text fill="#626d7d" font-size="14" text-anchor="middle" x="419.2" y="200">40</text>
+<circle cx="512.0" cy="39.54999999999998" fill="#91233b" r="4"><title>第 50 轮 · 92.3%</title></circle>
+<text fill="#91233b" font-weight="bold" text-anchor="middle" x="512.0" y="28.549999999999983">92.3%</text>
+<text fill="#626d7d" font-size="14" text-anchor="middle" x="512.0" y="200">50</text>
+</svg>
+<figcaption class="byline">验证准确率随训练轮数的变化 · 结果指标 V1</figcaption>
+</figure>
+<p>版本组合可稳定复现实验结果</p>
+</section>
+<section class="revision accepted">
+<h2 class="group-title">复现条件</h2>
+<p class="byline">软件环境</p><p>Python 3.12.4; PyTorch 2.4.1</p>
+<p class="byline">硬件环境</p><p>CPU: 32 cores / 128 GB RAM; GPU: NVIDIA A100 40GB</p>
+<p class="byline">运行参数</p>
+<div class="d-flex flex-wrap gap-2"><code class="param">lr = 0.001</code><code class="param">seed = 42</code><code class="param">epochs = 50</code><code class="param">batch_size = 32</code></div>
+<p class="byline mt-3 mb-0">2026-12-04 07:20 至 2026-12-04 09:55</p>
+</section>
+</div>
+<h2 class="group-title">运行文件 <small>按实际使用的版本列出</small></h2>
+<div class="stream">
+<div class="entry py-3">
+<div><strong>结果</strong> · 结果指标 V1
+      <div class="byline">metrics_v1.json · SHA-256 2e6589ebd581…</div>
+</div>
+<a href="material-6.html">查看文件 →</a>
+</div>
+<div class="entry py-3">
+<div><strong>代码</strong> · 分析代码 V1
+      <div class="byline">analysis.py · SHA-256 0cc9e2220368…</div>
+</div>
+<a href="material-1.html">查看文件 →</a>
+</div>
+<div class="entry py-3">
+<div><strong>原始数据</strong> · 实验原始数据 V1
+      <div class="byline">raw_data.csv · SHA-256 369241086e74…</div>
+</div>
+<a href="material-2.html">查看文件 →</a>
+</div>
+<div class="entry py-3">
+<div><strong>配置</strong> · 实验配置 V1
+      <div class="byline">config.yaml · SHA-256 32ed5eb6b134…</div>
+</div>
+<a href="material-4.html">查看文件 →</a>
+</div>
+<div class="entry py-3">
+<div><strong>运行日志</strong> · 运行日志 V1
+      <div class="byline">run_r1.log · SHA-256 f29b43066255…</div>
+</div>
+<a href="material-5.html">查看文件 →</a>
+</div>
+</div>
+</main>
+</div>
+<script src="static/js/bootstrap.bundle.min.js"></script>
+<script>
+function showSection() {
+  const tab = Array.from(document.querySelectorAll('[data-bs-toggle="tab"]'))
+    .find(button => button.dataset.bsTarget === location.hash);
+  if (tab) {
+    bootstrap.Tab.getOrCreateInstance(tab).show();
+    tab.closest('ul').scrollIntoView({block: 'nearest'});
+  }
+}
+window.addEventListener('hashchange', showSection);
+document.addEventListener('shown.bs.tab', event => {
+  if (event.target.dataset.bsTarget) history.replaceState(null, '', event.target.dataset.bsTarget);
+});
+showSection();
+</script>
+</body>
+</html>
