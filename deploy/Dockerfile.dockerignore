@@ -1,0 +1,7 @@
+*
+!requirements*.txt
+!app/
+!scripts/
+!db/
+!wsgi.py
+**/__pycache__
