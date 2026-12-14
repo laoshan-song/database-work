@@ -13,7 +13,7 @@
 <header class="mast">
 <div class="wrap mast-row">
 <a class="wordmark" href="index.html"><i class="bi bi-journals"></i> 科研汇交</a>
-<nav aria-label="主导航" class="primary-nav"><a href="index.html">登录平台</a><a aria-current="page" href="guide.html">演示手册</a><a href="archive.html">归档案例</a></nav>
+<nav aria-label="主导航" class="primary-nav"><a href="index.html">登录平台</a><a aria-current="page" href="guide.html">演示手册</a><a href="demo.html">课堂演示</a></nav>
 </div>
 </header>
 <main class="wrap">
@@ -21,7 +21,7 @@
 <aside aria-label="手册目录">
 <strong>演示手册</strong>
 <a href="#accounts">01　登录与角色</a>
-<a href="#case">02　两分钟追溯案例</a>
+<a href="#case">02　两分钟看懂图表来源</a>
 <a href="#paper">03　论文与材料</a>
 <a href="#submission">04　作者确认与审核</a>
 <a href="#sharing">05　申请与授权</a>
@@ -31,7 +31,14 @@
 <article>
 <div class="portal-label">科研汇交 · 操作指南</div>
 <h1>从论文到原始数据</h1>
-<p>课堂汇报可以直接看<a href="#case">两分钟追溯案例</a>，无需更改记录。多人实操可从<a href="#submission">作者确认</a>或<a href="#sharing">材料申请</a>开始。截图来自独立样例库，在线进度会随其他人的操作变化。</p>
+<p><a class="case-start" href="demo.html">课堂演示 · 4 步讲完一篇论文 →</a></p>
+<p>课堂汇报可以直接看<a href="#case">两分钟看懂图表来源</a>，无需更改记录。多人实操可从<a href="#submission">作者确认</a>或<a href="#sharing">材料申请</a>开始。截图来自独立样例库，在线进度会随其他人的操作变化。</p>
+<details><summary>五分钟答辩怎么讲？</summary>
+<p><b>开场 30 秒</b>　“老师，如果一篇论文交了两次，您怎么知道图 3 用的是哪份数据？我们用同一篇论文的两次提交来回答。”</p>
+<p><b>操作 3 分钟</b>　打开四步案例。先看谁确认了文件，再看两次审核意见，切换 R1 和 R2 找到 92.6% 对应的日志，最后展开“第 6 次还能下载吗”。</p>
+<p><b>实操 1 分钟</b>　提前用 lina 登录工作台，点第二篇草稿的标题，打开“材料”和“进入当前批次”。展示作者如何选择送审文件，停在“发起作者确认”前，方便下一位同学重复演示。</p>
+<p><b>收尾 30 秒</b>　“数据库保存每次提交时的作者和文件版本。下载时会同时检查权限、扣减次数并记录操作。刚才第六次被拒绝，计数仍是五次。”</p>
+</details>
 <section id="accounts">
 <h2>01　登录与角色</h2>
 <p>打开<a href="index.html" rel="noopener" target="_blank">平台登录页</a>，输入下表的用户名和课程密码 <code>Demo@2026</code>。先用 <code>lina</code> 查看工作台。请勿填入 GitHub、华为云或个人账号密码。</p>
@@ -39,9 +46,10 @@
 <tr><td>负责人</td><td><code>lina</code></td><td>工作台 → 我的论文</td></tr>
 <tr><td>内部作者</td><td><code>wangqiang / chenjing</code></td><td>工作台 → 核对并确认</td></tr>
 <tr><td>外部作者</td><td><code>zhaolei</code></td><td>工作台 → 核对并确认</td></tr>
-<tr><td>所管理员</td><td><code>admin</code></td><td>管理 → 汇交进度、访问审批</td></tr>
-<tr><td>数据使用者</td><td><code>sunhao</code></td><td>共享材料 → 我的申请与授权</td></tr>
+<tr><td>所管理员</td><td><code>admin</code></td><td>审核 → 汇交进度、访问审批</td></tr>
+<tr><td>数据使用者</td><td><code>sunhao</code></td><td>找文件 → 我的下载申请</td></tr>
 </tbody></table></div>
+<p>如果看到旧版菜单，“实验追溯”就是查图表来源，“共享材料”就是找文件，“管理”就是审核，“汇交批次”指一次正式提交的全套记录。旧版的“查看修订记录”对应“对比两次提交”。</p>
 <p>切换身份时，点右上角姓名 → 退出登录。同一浏览器的标签页共用登录状态，已登录时请先退出再使用其他账号。多人演示建议分用不同电脑，单人可用普通窗口和无痕窗口分别登录负责人和管理员。</p>
 <figure>
 <a href="static/manual/login.webp" rel="noopener" target="_blank">
@@ -51,15 +59,15 @@
 </figure>
 <figure>
 <a href="static/manual/desk.webp" rel="noopener" target="_blank">
-<img alt="图 2　已归档论文查看修订记录，草稿论文继续汇交" loading="lazy" src="static/manual/desk.webp"/>
+<img alt="图 2　已归档论文对比两次提交，草稿论文继续汇交" loading="lazy" src="static/manual/desk.webp"/>
 </a>
-<figcaption>图 2　已归档论文查看修订记录，草稿论文继续汇交 · 点击图片放大</figcaption>
+<figcaption>图 2　已归档论文对比两次提交，草稿论文继续汇交 · 点击图片放大</figcaption>
 </figure>
 </section>
 <section id="case">
-<h2>02　两分钟追溯案例</h2>
+<h2>02　两分钟看懂图表来源</h2>
 <h3>0:00–0:30　为什么第一次没有通过？</h3>
-<p>用 lina 在工作台找到《面向科研数据汇交的多版本溯源方法研究》，点<a href="revisions.html">查看修订记录</a>。先读左侧退回意见，再看右侧归档结果。第一轮缺少关键软件版本，第二轮补齐 CUDA 12.4 和 Driver 550.54。两轮的论文稿和审核意见都保留着。</p>
+<p>用 lina 在工作台找到《面向科研数据汇交的多版本溯源方法研究》，点<a href="revisions.html">对比两次提交</a>。先读左侧退回意见，再看右侧归档结果。第一轮缺少关键软件版本，第二轮补齐 CUDA 12.4 和 Driver 550.54。两轮的论文稿和审核意见都保留着。</p>
 <figure>
 <a href="static/manual/revisions.webp" rel="noopener" target="_blank">
 <img alt="图 3　对照第 1 轮退回意见与第 2 轮归档结果" loading="lazy" src="static/manual/revisions.webp"/>
@@ -67,7 +75,7 @@
 <figcaption>图 3　对照第 1 轮退回意见与第 2 轮归档结果 · 点击图片放大</figcaption>
 </figure>
 <h3>0:30–1:20　图 3 来自哪次运行？</h3>
-<p>点击右侧<a href="r2.html">追溯图3 · R2</a>，再切换右上角的 R1 与 R2。两次准确率为 92.3% 和 92.6%，相差 0.3 个百分点。随机种子也从 42 变成 2026，不能据此断言 CUDA 版本导致指标变化。</p>
+<p>点击右侧<a href="r2.html">查看图3 · R2</a>，再切换右上角的 R1 与 R2。两次准确率为 92.3% 和 92.6%，相差 0.3 个百分点。随机种子也从 42 变成 2026，不能据此断言 CUDA 版本导致指标变化。</p>
 <figure>
 <a href="static/manual/trace.webp" rel="noopener" target="_blank">
 <img alt="图 4　左侧读实验曲线，右侧核对复现条件" loading="lazy" src="static/manual/trace.webp"/>
@@ -130,7 +138,7 @@
 <section id="sharing">
 <h2>05　申请访问与限次下载</h2>
 <h3>使用者 · 找到具体版本</h3>
-<p>用 sunhao 进入“共享材料”，搜索“运行环境”。在“运行环境说明 V2”旁点“申请访问”，填写“核对复现实验的软件依赖，申请 7 天内下载 2 次”，再点“提交访问申请”。若此版本已获批，换一个仍显示“申请访问”的版本。</p>
+<p>用 sunhao 进入“找文件”，搜索“运行环境”。在“运行环境说明 V2”旁点“申请访问”，填写“核对复现实验的软件依赖，申请 7 天内下载 2 次”，再点“提交访问申请”。若此版本已获批，换一个仍显示“申请访问”的版本。</p>
 <figure>
 <a href="static/manual/browse.webp" rel="noopener" target="_blank">
 <img alt="图 10　填写用途和期限，提交后状态为待审批" loading="lazy" src="static/manual/browse.webp"/>
@@ -138,7 +146,7 @@
 <figcaption>图 10　填写用途和期限，提交后状态为待审批 · 点击图片放大</figcaption>
 </figure>
 <h3>管理员 · 设置授权范围</h3>
-<p>用 admin 打开“管理 → 访问审批 → 待审批”。核对申请人和版本，第一格填有效天数 7，第二格填最大下载次数 2，点“批准”。如需拒绝，先写明原因再点“拒绝”。</p>
+<p>用 admin 打开“审核 → 访问审批 → 待审批”。核对申请人和版本，第一格填有效天数 7，第二格填最大下载次数 2，点“批准”。如需拒绝，先写明原因再点“拒绝”。</p>
 <figure>
 <a href="static/manual/approval.webp" rel="noopener" target="_blank">
 <img alt="图 11　同一行内填写天数和次数，核对后批准" loading="lazy" src="static/manual/approval.webp"/>
@@ -146,7 +154,7 @@
 <figcaption>图 11　同一行内填写天数和次数，核对后批准 · 点击图片放大</figcaption>
 </figure>
 <h3>使用者 · 验证下载计数</h3>
-<p>切回 sunhao，打开“共享材料 → 我的申请与授权”。找到同一版本，确认显示 0 / 2。点击一次“下载材料”，成功后刷新，应显示 1 / 2。达到上限或超过有效期后，原授权不可再用。其它受限版本须单独申请。</p>
+<p>切回 sunhao，打开“找文件 → 我的下载申请”。找到同一版本，确认显示 0 / 2。点击一次“下载材料”，成功后刷新，应显示 1 / 2。达到上限或超过有效期后，原授权不可再用。其它受限版本须单独申请。</p>
 <figure>
 <a href="static/manual/grants.webp" rel="noopener" target="_blank">
 <img alt="图 12　对照授权状态、有效期和已下载次数" loading="lazy" src="static/manual/grants.webp"/>
