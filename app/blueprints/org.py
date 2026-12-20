@@ -32,7 +32,7 @@ def save_institute(institute_id):
         flash("请填写研究所名称与编号", "warning")
         return redirect(url_for("org.institutes"))
     if head and (not institute_id or not query_one(
-        "SELECT FROM person WHERE person_id=%s AND home_institute_id=%s AND status='ACTIVE'",
+        "SELECT 1 AS present FROM person WHERE person_id=%s AND home_institute_id=%s AND status='ACTIVE'",
         (head, institute_id),
     )):
         abort(400)

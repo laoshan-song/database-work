@@ -62,6 +62,12 @@ def test_illegal_status_transition_rejected(db, draft_batch):
             (batch_id,),
         )
 
+    with pytest.raises(psycopg.Error, match="非法的批次状态流转"):
+        db.execute(
+            "UPDATE submission_batch SET status='WITHDRAWN', ended_at=now() WHERE batch_id=%s",
+            (batch_id,),
+        )
+
     # 已归档批次不可再被改回进行中（seed 批次 2 为已归档）
     with pytest.raises(psycopg.Error, match="已结束"):
         db.execute(

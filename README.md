@@ -8,7 +8,7 @@
 - 数据库：PostgreSQL 17
 - 后端：Python 3.11+ / Flask 3.1 / psycopg 3
 - 前端：Bootstrap 5（本地静态资源）
-- 测试：pytest，40 项
+- 测试：pytest，45 项
 
 完整设计说明、E-R 图、数据字典、执行计划实测数据见 **[docs/项目报告.md](docs/项目报告.md)**。
 
@@ -41,7 +41,7 @@ postgresql://postgres@localhost:5432/srdp
 ### 2. 安装依赖
 
 ```powershell
-cd D:\数据库系统概论\2026年资料\大作业
+# 在项目根目录执行
 pip install -r requirements.txt
 ```
 

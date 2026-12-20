@@ -142,7 +142,7 @@ BEGIN
     END IF;
 
     IF NOT (
-           (OLD.status = 'DRAFT'          AND NEW.status IN ('PENDING_AUTHORS','WITHDRAWN'))
+           (OLD.status = 'DRAFT'          AND NEW.status = 'PENDING_AUTHORS')
         OR (OLD.status = 'PENDING_AUTHORS' AND NEW.status IN ('READY_TO_SUBMIT','PENDING_AUTHORS','DISPUTED','WITHDRAWN'))
         OR (OLD.status = 'READY_TO_SUBMIT' AND NEW.status IN ('PENDING_AUTHORS','PENDING_ADMIN','DISPUTED','WITHDRAWN'))
         OR (OLD.status = 'PENDING_ADMIN'   AND NEW.status IN ('UNDER_REVIEW','WITHDRAWN'))
